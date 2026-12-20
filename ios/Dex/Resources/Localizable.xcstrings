@@ -1,0 +1,4065 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {},
+    " " : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " "
+          }
+        }
+      }
+    },
+    "%@ will be used for signing in." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se použije pro přihlášení."
+          }
+        }
+      }
+    },
+    "%lld added" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "přidány %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "přidáno %lld"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "přidána %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "přidáno %lld"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld added"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld cards" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karty"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karet"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karet"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld cards aren't in this device's catalog yet. Update the catalog to see them." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karty, které v katalogu tohoto zařízení zatím nejsou: %lld. Aktualizujte katalog, abyste je viděli."
+          }
+        }
+      }
+    },
+    "%lld cards couldn't be checked this time; the next check tries them again." : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karty se tentokrát nepodařilo zkontrolovat; příští kontrola to zkusí znovu."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karet se tentokrát nepodařilo zkontrolovat; příští kontrola to zkusí znovu."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kartu se tentokrát nepodařilo zkontrolovat; příští kontrola to zkusí znovu."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karet se tentokrát nepodařilo zkontrolovat; příští kontrola to zkusí znovu."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card couldn't be checked this time; the next check tries it again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards couldn't be checked this time; the next check tries them again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld cards in your collection" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karty ve sbírce"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karet ve sbírce"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karta ve sbírce"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld karet ve sbírce"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card in your collection"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards in your collection"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld cards stay on this iPhone because your server's catalog doesn't have them yet." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karty, které katalog serveru zatím nemá, zůstávají jen v tomto iPhonu (%lld)."
+          }
+        }
+      }
+    },
+    "%lld cards · %lld in your collection" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karet: %1$lld · ve sbírce %2$lld"
+          }
+        }
+      }
+    },
+    "%lld cards · %lld pages · %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karet: %1$lld · stran: %2$lld · %3$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld collected" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebráno %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld sets" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld z %2$lld sad"
+          }
+        }
+      }
+    },
+    "%lld sets" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sady"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sad"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sad"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sets · %@–%@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sad: %1$lld · %2$@–%3$@"
+          }
+        }
+      }
+    },
+    "%lld to go" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zbývají %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zbývá %lld"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zbývá %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zbývá %lld"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to go"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to go"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "2 × 2" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 × 2"
+          }
+        }
+      }
+    },
+    "3 × 3" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 × 3"
+          }
+        }
+      }
+    },
+    "30D" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 D"
+          }
+        }
+      }
+    },
+    "443" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "443"
+          }
+        }
+      }
+    },
+    "7D" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 D"
+          }
+        }
+      }
+    },
+    "80" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "80"
+          }
+        }
+      }
+    },
+    "90D" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 D"
+          }
+        }
+      }
+    },
+    "A domain, an IP address or a Tailscale name." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doména, IP adresa nebo název v Tailscale."
+          }
+        }
+      }
+    },
+    "A link or file from your administrator" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz nebo soubor od správce"
+          }
+        }
+      }
+    },
+    "Accent" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barva"
+          }
+        }
+      }
+    },
+    "Account theme" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motiv účtu"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat"
+          }
+        }
+      }
+    },
+    "Add %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat %@"
+          }
+        }
+      }
+    },
+    "Add a copy" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat kus"
+          }
+        }
+      }
+    },
+    "Add a page" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat stranu"
+          }
+        }
+      }
+    },
+    "Add another %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat další %@"
+          }
+        }
+      }
+    },
+    "Add another copy" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat další kus"
+          }
+        }
+      }
+    },
+    "Add cards to your collection and Dex shows what it's worth, how it moves and how complete it is." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidejte karty do sbírky a Dex ukáže, kolik má hodnotu, jak se mění a jak je kompletní."
+          }
+        }
+      }
+    },
+    "Add to collection" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat do sbírky"
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokročilé"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vše"
+          }
+        }
+      }
+    },
+    "All cards" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny karty"
+          }
+        }
+      }
+    },
+    "All complete" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vše kompletní"
+          }
+        }
+      }
+    },
+    "All rarities" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny vzácnosti"
+          }
+        }
+      }
+    },
+    "All series" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny série"
+          }
+        }
+      }
+    },
+    "All types" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny typy"
+          }
+        }
+      }
+    },
+    "Allow camera access in Settings, or pick a photo of a card instead." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolte přístup k fotoaparátu v Nastavení, nebo místo toho vyberte fotku karty."
+          }
+        }
+      }
+    },
+    "Almost there" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skoro hotovo"
+          }
+        }
+      }
+    },
+    "Also refreshes prices" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnoví i ceny"
+          }
+        }
+      }
+    },
+    "An admin fills the card database from Dex's settings on the web. Check again once it's done." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Správce naplní databázi karet v nastavení Dexu na webu. Až to bude hotové, zkontrolujte to znovu."
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vzhled"
+          }
+        }
+      }
+    },
+    "Approve" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potvrdit"
+          }
+        }
+      }
+    },
+    "Approve on the website…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potvrďte to na webu…"
+          }
+        }
+      }
+    },
+    "Apps you sign in to from now on start with it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace, do kterých se od teď přihlásíte, ho budou mít od začátku."
+          }
+        }
+      }
+    },
+    "Apps you sign in to from now on start with this theme either way." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace, do kterých se od teď přihlásíte, začnou s tímto motivem v každém případě."
+          }
+        }
+      }
+    },
+    "Apps you sign in to start with this theme. You can push it to the ones you already use too." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace, do kterých se přihlásíte, začnou s tímto motivem. Můžete ho poslat i do těch, které už používáte."
+          }
+        }
+      }
+    },
+    "Arrange cards into pages of 2×2 or 3×3 pockets, the way you'd sleeve them." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozložte karty na strany po 2×2 nebo 3×3 kapsách, jako byste je zakládali do alba."
+          }
+        }
+      }
+    },
+    "Auto-add off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automaticky: vyp."
+          }
+        }
+      }
+    },
+    "Auto-add on" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automaticky: zap."
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpět"
+          }
+        }
+      }
+    },
+    "Base Set binder" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album Base Set"
+          }
+        }
+      }
+    },
+    "Binder" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album"
+          }
+        }
+      }
+    },
+    "Binders" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alba"
+          }
+        }
+      }
+    },
+    "Binders keep showing it as an empty pocket until you take it out." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V albech zůstane jako prázdná kapsa, dokud ji nevyndáte."
+          }
+        }
+      }
+    },
+    "Bought from" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koupeno od"
+          }
+        }
+      }
+    },
+    "Bought on" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koupeno dne"
+          }
+        }
+      }
+    },
+    "Browse every series and set, and see your progress fill in." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procházejte všechny série a sady a sledujte, jak se plní."
+          }
+        }
+      }
+    },
+    "By energy type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podle typu energie"
+          }
+        }
+      }
+    },
+    "By rarity" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podle vzácnosti"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit"
+          }
+        }
+      }
+    },
+    "Card" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta"
+          }
+        }
+      }
+    },
+    "Card catalog" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog karet"
+          }
+        }
+      }
+    },
+    "Card not found" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta nenalezena"
+          }
+        }
+      }
+    },
+    "Card pictures" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrázky karet"
+          }
+        }
+      }
+    },
+    "Card size" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velikost karet"
+          }
+        }
+      }
+    },
+    "Card type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druh karty"
+          }
+        }
+      }
+    },
+    "Cardmarket average" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardmarket průměr"
+          }
+        }
+      }
+    },
+    "Cardmarket low" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardmarket minimum"
+          }
+        }
+      }
+    },
+    "Cardmarket trend" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardmarket trend"
+          }
+        }
+      }
+    },
+    "Cards" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karty"
+          }
+        }
+      }
+    },
+    "Cards added" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidané karty"
+          }
+        }
+      }
+    },
+    "Cards in your collection are always tracked." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karty ve sbírce se sledují vždy."
+          }
+        }
+      }
+    },
+    "Catalog on this device" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog v tomto zařízení"
+          }
+        }
+      }
+    },
+    "Change in all apps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit ve všech aplikacích"
+          }
+        }
+      }
+    },
+    "Change the theme in your apps too?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit motiv i ve vašich aplikacích?"
+          }
+        }
+      }
+    },
+    "Changing the layout re-flows the same cards onto the new pages." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změna rozložení přeskládá tytéž karty na nové strany."
+          }
+        }
+      }
+    },
+    "Check for new cards" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontrolovat nové karty"
+          }
+        }
+      }
+    },
+    "Check now" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontrolovat teď"
+          }
+        }
+      }
+    },
+    "Check prices" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolovat ceny"
+          }
+        }
+      }
+    },
+    "Checking prices… %lld/%lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroluji ceny… %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Checking the price…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroluji cenu…"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ověřuji…"
+          }
+        }
+      }
+    },
+    "Chinese (Simplified)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čínština (zjednodušená)"
+          }
+        }
+      }
+    },
+    "Chinese (Traditional)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čínština (tradiční)"
+          }
+        }
+      }
+    },
+    "Choose a photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat fotku"
+          }
+        }
+      }
+    },
+    "Choose a picture" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat obrázek"
+          }
+        }
+      }
+    },
+    "Choose another picture" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat jiný obrázek"
+          }
+        }
+      }
+    },
+    "Choose…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat…"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vymazat"
+          }
+        }
+      }
+    },
+    "Clear filters" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit filtry"
+          }
+        }
+      }
+    },
+    "Clear saved pictures" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat uložené obrázky"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zavřít"
+          }
+        }
+      }
+    },
+    "Collected" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebráno"
+          }
+        }
+      }
+    },
+    "Collection" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sbírka"
+          }
+        }
+      }
+    },
+    "Collection value" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodnota sbírky"
+          }
+        }
+      }
+    },
+    "Complete" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompletní"
+          }
+        }
+      }
+    },
+    "Condition" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stav"
+          }
+        }
+      }
+    },
+    "Confirm signing in Dex where you showed the QR code." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlášení Dexu potvrďte tam, kde jste zobrazili QR kód."
+          }
+        }
+      }
+    },
+    "Connect to your server" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojte se ke svému serveru"
+          }
+        }
+      }
+    },
+    "Connected apps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojené aplikace"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračovat"
+          }
+        }
+      }
+    },
+    "Converted to your currency at the European Central Bank's daily rate." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Převedeno na vaši měnu denním kurzem Evropské centrální banky."
+          }
+        }
+      }
+    },
+    "Copies" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kusy"
+          }
+        }
+      }
+    },
+    "Couldn't find a card in that photo." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na fotce se nepodařilo najít kartu."
+          }
+        }
+      }
+    },
+    "Couldn't reach TCGdex for %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se spojit s TCGdex (%@)."
+          }
+        }
+      }
+    },
+    "Couldn't reach pokemontcg.io." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se spojit s pokemontcg.io."
+          }
+        }
+      }
+    },
+    "Couldn't reach the price sources." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se spojit se zdroji cen."
+          }
+        }
+      }
+    },
+    "Couldn't reach the price sources. Try again in a moment." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se spojit se zdroji cen. Zkuste to za chvíli znovu."
+          }
+        }
+      }
+    },
+    "Couldn't reach the server." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K serveru se nepodařilo připojit."
+          }
+        }
+      }
+    },
+    "Couldn't reach this server." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K serveru se nepodařilo připojit."
+          }
+        }
+      }
+    },
+    "Couldn't read a card. Fill the frame with it and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu se nepodařilo přečíst. Vyplňte jí rámeček a zkuste to znovu."
+          }
+        }
+      }
+    },
+    "Couldn't save the theme to your account." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motiv se nepodařilo uložit do účtu."
+          }
+        }
+      }
+    },
+    "Couldn't sign in. Try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlášení se nezdařilo. Zkuste to znovu."
+          }
+        }
+      }
+    },
+    "Couldn't sync: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizace selhala: %@"
+          }
+        }
+      }
+    },
+    "Couldn't take a picture." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotku se nepodařilo pořídit."
+          }
+        }
+      }
+    },
+    "Couldn't update the catalog." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog se nepodařilo aktualizovat."
+          }
+        }
+      }
+    },
+    "Couldn't use that picture." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento obrázek nejde použít."
+          }
+        }
+      }
+    },
+    "Cover" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obálka"
+          }
+        }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořit"
+          }
+        }
+      }
+    },
+    "Currency" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měna"
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tmavý"
+          }
+        }
+      }
+    },
+    "Dashed: estimated from Cardmarket's 30, 7 and 1-day averages until Dex has checked the price itself." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čárkovaně: odhad z 30, 7 a 1denních průměrů Cardmarketu, dokud Dex cenu nezkontroluje sám."
+          }
+        }
+      }
+    },
+    "Day" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat"
+          }
+        }
+      }
+    },
+    "Delete %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat %@?"
+          }
+        }
+      }
+    },
+    "Delete Nucleus ID account" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat účet Nucleus ID"
+          }
+        }
+      }
+    },
+    "Delete binder" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat album"
+          }
+        }
+      }
+    },
+    "Dense" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hustá"
+          }
+        }
+      }
+    },
+    "Deny" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamítnout"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti"
+          }
+        }
+      }
+    },
+    "Dex" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dex"
+          }
+        }
+      }
+    },
+    "Dex checks this card's price each day you open it, and every refresh while it's in your collection or tracked. The chart starts tomorrow." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dex zkontroluje cenu karty každý den, kdy ji otevřete, a při každém obnovení, pokud ji máte ve sbírce nebo ji sledujete. Graf začne zítra."
+          }
+        }
+      }
+    },
+    "Dex keeps the whole catalog on this iPhone, so browsing and search work offline and while the server is down. It checks for new sets once a day." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dex má celý katalog v tomto iPhonu, takže procházení a hledání funguje i offline a když server neběží. Nové sady kontroluje jednou denně."
+          }
+        }
+      }
+    },
+    "Discovery path" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cesta k metadatům"
+          }
+        }
+      }
+    },
+    "Download catalog" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhnout katalog"
+          }
+        }
+      }
+    },
+    "Download every card to this iPhone. Connect your Nucleus server to sync your collection too; without one, Dex fetches the catalog straight from the public card database." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhněte všechny karty do tohoto iPhonu. Připojte server Nucleus a synchronizujte i sbírku; bez něj Dex stáhne katalog přímo z veřejné databáze karet."
+          }
+        }
+      }
+    },
+    "Download everything again" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhnout vše znovu"
+          }
+        }
+      }
+    },
+    "Download without a server" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhnout bez serveru"
+          }
+        }
+      }
+    },
+    "Downloading the card catalog…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stahuji katalog karet…"
+          }
+        }
+      }
+    },
+    "Downloading…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stahuji…"
+          }
+        }
+      }
+    },
+    "Edit binder" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upravit album"
+          }
+        }
+      }
+    },
+    "Email" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
+          }
+        }
+      }
+    },
+    "Empty pocket" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prázdná kapsa"
+          }
+        }
+      }
+    },
+    "Energy type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ energie"
+          }
+        }
+      }
+    },
+    "English comes from your Nucleus server, with anything it's missing straight from pokemontcg.io. Other languages come from TCGdex and stay on this iPhone; your server doesn't know them yet." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angličtina se stahuje z vašeho serveru Nucleus a co mu chybí, přímo z pokemontcg.io. Ostatní jazyky jsou z TCGdex a zůstávají v tomto iPhonu; váš server je zatím nezná."
+          }
+        }
+      }
+    },
+    "Enter a server address." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadejte adresu serveru."
+          }
+        }
+      }
+    },
+    "Euro and dollar prices are converted at the European Central Bank's daily rate." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny v eurech a dolarech se převádějí denním kurzem Evropské centrální banky."
+          }
+        }
+      }
+    },
+    "Every 12 hours" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každých 12 hodin"
+          }
+        }
+      }
+    },
+    "Every 6 hours" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každých 6 hodin"
+          }
+        }
+      }
+    },
+    "Every Pokémon card ever released, and the ones you own." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny vydané karty Pokémon a ty, které máte."
+          }
+        }
+      }
+    },
+    "Every hour" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každou hodinu"
+          }
+        }
+      }
+    },
+    "Every time Dex opens" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Při každém otevření Dexu"
+          }
+        }
+      }
+    },
+    "Excellent" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výborný"
+          }
+        }
+      }
+    },
+    "Favorite" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oblíbené"
+          }
+        }
+      }
+    },
+    "Favorites only" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen oblíbené"
+          }
+        }
+      }
+    },
+    "Fill the frame with one card and hold still." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyplňte rámeček jednou kartou a držte ji v klidu."
+          }
+        }
+      }
+    },
+    "Fills in the server and its code" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyplní server i jeho kód"
+          }
+        }
+      }
+    },
+    "Find any card" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najděte jakoukoli kartu"
+          }
+        }
+      }
+    },
+    "Fit the card in the frame. The number at the bottom matters most." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vložte kartu do rámečku. Nejdůležitější je číslo dole."
+          }
+        }
+      }
+    },
+    "From the prices Dex has checked; days without a check keep the last price." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z cen, které Dex zkontroloval; dny bez kontroly drží poslední cenu."
+          }
+        }
+      }
+    },
+    "Good" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrý"
+          }
+        }
+      }
+    },
+    "Grey out missing cards" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zašednout chybějící karty"
+          }
+        }
+      }
+    },
+    "Grid size" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velikost mřížky"
+          }
+        }
+      }
+    },
+    "Hide code" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrýt kód"
+          }
+        }
+      }
+    },
+    "Hide complete sets" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrýt kompletní sady"
+          }
+        }
+      }
+    },
+    "Illustrator" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ilustrátor"
+          }
+        }
+      }
+    },
+    "Import setup" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importovat nastavení"
+          }
+        }
+      }
+    },
+    "In collection" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve sbírce"
+          }
+        }
+      }
+    },
+    "In your collection" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve vaší sbírce"
+          }
+        }
+      }
+    },
+    "Indonesian" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonéština"
+          }
+        }
+      }
+    },
+    "Japanese" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japonština"
+          }
+        }
+      }
+    },
+    "Korean" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korejština"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk"
+          }
+        }
+      }
+    },
+    "Languages" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyky"
+          }
+        }
+      }
+    },
+    "Large" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velké"
+          }
+        }
+      }
+    },
+    "Last checked %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naposledy zkontrolováno %@."
+          }
+        }
+      }
+    },
+    "Layout" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozložení"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Světlý"
+          }
+        }
+      }
+    },
+    "Live scanning isn't available here" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé skenování tu není k dispozici"
+          }
+        }
+      }
+    },
+    "Manage your account" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spravovat účet"
+          }
+        }
+      }
+    },
+    "Mark a card as a favorite from its page." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu označíte jako oblíbenou na její stránce."
+          }
+        }
+      }
+    },
+    "Mint" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint"
+          }
+        }
+      }
+    },
+    "Missing" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chybí"
+          }
+        }
+      }
+    },
+    "Month" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měsíc"
+          }
+        }
+      }
+    },
+    "Most valuable" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejcennější"
+          }
+        }
+      }
+    },
+    "Movers this week" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Největší změny za týden"
+          }
+        }
+      }
+    },
+    "My collection" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje sbírka"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Název"
+          }
+        }
+      }
+    },
+    "Name or number" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Název nebo číslo"
+          }
+        }
+      }
+    },
+    "Near mint" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Near mint"
+          }
+        }
+      }
+    },
+    "New binder" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové album"
+          }
+        }
+      }
+    },
+    "New binders" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová alba"
+          }
+        }
+      }
+    },
+    "Next page" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další strana"
+          }
+        }
+      }
+    },
+    "No binders yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím žádná alba"
+          }
+        }
+      }
+    },
+    "No card catalog yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím žádný katalog karet"
+          }
+        }
+      }
+    },
+    "No card matches these filters." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Těmto filtrům neodpovídá žádná karta."
+          }
+        }
+      }
+    },
+    "No cards" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné karty"
+          }
+        }
+      }
+    },
+    "No cards found" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenalezeny žádné karty"
+          }
+        }
+      }
+    },
+    "No favorites" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné oblíbené"
+          }
+        }
+      }
+    },
+    "No matches" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nenalezeno"
+          }
+        }
+      }
+    },
+    "No price is known for this card yet." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena této karty zatím není známá."
+          }
+        }
+      }
+    },
+    "No sets" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné sady"
+          }
+        }
+      }
+    },
+    "No stats yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím žádné statistiky"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné"
+          }
+        }
+      }
+    },
+    "None of your cards has a price yet." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná z vašich karet zatím nemá cenu."
+          }
+        }
+      }
+    },
+    "Not downloaded" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nestaženo"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď ne"
+          }
+        }
+      }
+    },
+    "Not sure? Pick the right one below." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejste si jistí? Vyberte správnou níže."
+          }
+        }
+      }
+    },
+    "Not synced yet." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nesynchronizováno."
+          }
+        }
+      }
+    },
+    "Not this one? Pick the right card:" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není to ona? Vyberte správnou kartu:"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poznámky"
+          }
+        }
+      }
+    },
+    "Nothing collected yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nic nesebráno"
+          }
+        }
+      }
+    },
+    "Nothing in your collection matches." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve sbírce nic neodpovídá."
+          }
+        }
+      }
+    },
+    "Nothing to check yet: add cards to your collection or track a card's price." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím není co kontrolovat: přidejte karty do sbírky nebo sledujte cenu karty."
+          }
+        }
+      }
+    },
+    "Nucleus ID" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nucleus ID"
+          }
+        }
+      }
+    },
+    "Offline. Changes sync when the server is back." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline. Změny se synchronizují, až bude server zpět."
+          }
+        }
+      }
+    },
+    "Offline. Your changes are saved here and sync when the server is back." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline. Změny jsou uložené tady a synchronizují se, až bude server zpět."
+          }
+        }
+      }
+    },
+    "Once a day" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednou denně"
+          }
+        }
+      }
+    },
+    "Only approve if you're signing in on a device in front of you right now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potvrďte jen tehdy, když se právě přihlašujete na zařízení, které máte před sebou."
+          }
+        }
+      }
+    },
+    "Only new apps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen nové aplikace"
+          }
+        }
+      }
+    },
+    "Open a set and tap a card to add it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřete sadu a klepnutím na kartu ji přidejte."
+          }
+        }
+      }
+    },
+    "Opens %@ in your browser." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře %@ v prohlížeči."
+          }
+        }
+      }
+    },
+    "Owned" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastněné"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strana %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "Pages" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strany"
+          }
+        }
+      }
+    },
+    "Picture" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrázek"
+          }
+        }
+      }
+    },
+    "Pictures are saved as you look at them. Save your collection's ahead of time to see them offline too." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrázky se ukládají, jak si je prohlížíte. Uložte si obrázky sbírky dopředu a uvidíte je i offline."
+          }
+        }
+      }
+    },
+    "Pikachu, PRE 124, 4/102…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pikachu, PRE 124, 4/102…"
+          }
+        }
+      }
+    },
+    "Played" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hraná"
+          }
+        }
+      }
+    },
+    "Point the camera at a card and Dex finds it, in English, Japanese, Korean and more." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namiřte fotoaparát na kartu a Dex ji najde, anglickou, japonskou, korejskou i další."
+          }
+        }
+      }
+    },
+    "Point the camera at the QR code from your server's administrator." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namiřte fotoaparát na QR kód od správce serveru."
+          }
+        }
+      }
+    },
+    "Point the camera at the QR code on the sign-in page." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namiřte fotoaparát na QR kód na přihlašovací stránce."
+          }
+        }
+      }
+    },
+    "Pokédex" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokédex"
+          }
+        }
+      }
+    },
+    "Poor" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Špatný"
+          }
+        }
+      }
+    },
+    "Port" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port"
+          }
+        }
+      }
+    },
+    "Preferred prices" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferované ceny"
+          }
+        }
+      }
+    },
+    "Previous page" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předchozí strana"
+          }
+        }
+      }
+    },
+    "Price" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena"
+          }
+        }
+      }
+    },
+    "Price history" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vývoj ceny"
+          }
+        }
+      }
+    },
+    "Prices" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny"
+          }
+        }
+      }
+    },
+    "Prices checked %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny zkontrolovány %@."
+          }
+        }
+      }
+    },
+    "Prices come from the card catalog and are shown in their own currency." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny pocházejí z katalogu karet a zobrazují se ve své měně."
+          }
+        }
+      }
+    },
+    "Prices come straight from pokemontcg.io and TCGdex, so charts keep updating while your server is down. Intervals also run in the background when iOS allows it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny jdou přímo z pokemontcg.io a TCGdex, takže se grafy aktualizují, i když server neběží. Intervaly běží i na pozadí, když to iOS dovolí."
+          }
+        }
+      }
+    },
+    "Prices in card grids" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny v mřížce karet"
+          }
+        }
+      }
+    },
+    "Prices updated for %lld cards." : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ceny aktualizovány u %lld karet."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ceny aktualizovány u %lld karet."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cena aktualizována u %lld karty."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ceny aktualizovány u %lld karet."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Price updated for %lld card."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prices updated for %lld cards."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Prices updated for %lld of %lld cards." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny aktualizovány u %1$lld z %2$lld karet."
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady ochrany soukromí"
+          }
+        }
+      }
+    },
+    "Profile" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        }
+      }
+    },
+    "Protocol" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokol"
+          }
+        }
+      }
+    },
+    "Protocol, port and path" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokol, port a cesta"
+          }
+        }
+      }
+    },
+    "Purchase" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nákup"
+          }
+        }
+      }
+    },
+    "Put a card here" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vložit kartu"
+          }
+        }
+      }
+    },
+    "Rarity" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vzácnost"
+          }
+        }
+      }
+    },
+    "Read the card in the frame" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přečíst kartu v rámečku"
+          }
+        }
+      }
+    },
+    "Released" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vydáno"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat"
+          }
+        }
+      }
+    },
+    "Remove %@ from your collection?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat %@ ze sbírky?"
+          }
+        }
+      }
+    },
+    "Remove catalog" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit katalog"
+          }
+        }
+      }
+    },
+    "Remove catalog from this iPhone" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit katalog z tohoto iPhonu"
+          }
+        }
+      }
+    },
+    "Remove from collection" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat ze sbírky"
+          }
+        }
+      }
+    },
+    "Remove the catalog?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit katalog?"
+          }
+        }
+      }
+    },
+    "Remove the last page" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat poslední stranu"
+          }
+        }
+      }
+    },
+    "Replace card" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyměnit kartu"
+          }
+        }
+      }
+    },
+    "Requested at %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžádáno v %@"
+          }
+        }
+      }
+    },
+    "Reset to defaults" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obnovit výchozí"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit"
+          }
+        }
+      }
+    },
+    "Save my collection's pictures" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit obrázky mé sbírky"
+          }
+        }
+      }
+    },
+    "Scan QR code" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenovat QR kód"
+          }
+        }
+      }
+    },
+    "Scan a photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenovat fotku"
+          }
+        }
+      }
+    },
+    "Scan cards" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skenovat karty"
+          }
+        }
+      }
+    },
+    "Scan next card" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skenovat další kartu"
+          }
+        }
+      }
+    },
+    "Scan the QR code on a Nucleus sign-in page, then approve it here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenujte QR kód na přihlašovací stránce Nucleus a pak přihlášení potvrďte tady."
+          }
+        }
+      }
+    },
+    "Scan to add" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidávejte skenováním"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat"
+          }
+        }
+      }
+    },
+    "Search by name, by number, or by code like PRE 124 or 4/102." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledejte podle názvu, čísla nebo kódu jako PRE 124 či 4/102."
+          }
+        }
+      }
+    },
+    "Search for a card" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat kartu"
+          }
+        }
+      }
+    },
+    "Series" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série"
+          }
+        }
+      }
+    },
+    "Server address" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresa serveru"
+          }
+        }
+      }
+    },
+    "Server code" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kód serveru"
+          }
+        }
+      }
+    },
+    "Set" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sada"
+          }
+        }
+      }
+    },
+    "Set logo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logo sady"
+          }
+        }
+      }
+    },
+    "Sets" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sady"
+          }
+        }
+      }
+    },
+    "Sets newer than your server" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sady novější než na serveru"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení"
+          }
+        }
+      }
+    },
+    "Show code" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit kód"
+          }
+        }
+      }
+    },
+    "Showing %lld of %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazeno %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "Sign in on %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlásit zařízení %@?"
+          }
+        }
+      }
+    },
+    "Sign in on another device" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlásit jiné zařízení"
+          }
+        }
+      }
+    },
+    "Sign in to this app first, then scan again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejdřív se přihlaste v této aplikaci a pak kód naskenujte znovu."
+          }
+        }
+      }
+    },
+    "Sign in to your Nucleus server first." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejdřív se přihlaste ke svému serveru Nucleus."
+          }
+        }
+      }
+    },
+    "Sign in to your Nucleus server to keep your devices in step." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlaste se ke svému serveru Nucleus a mějte zařízení v souladu."
+          }
+        }
+      }
+    },
+    "Sign out" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásit se"
+          }
+        }
+      }
+    },
+    "Sign out and remove it from this device" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásit a odstranit ji z tohoto zařízení"
+          }
+        }
+      }
+    },
+    "Sign out to switch servers." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro změnu serveru se nejdřív odhlaste."
+          }
+        }
+      }
+    },
+    "Sign out, keep my collection here" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásit, sbírku nechat tady"
+          }
+        }
+      }
+    },
+    "Sign out?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhlásit se?"
+          }
+        }
+      }
+    },
+    "Signed in on %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení %@ je přihlášené."
+          }
+        }
+      }
+    },
+    "Some changes are waiting to be sent." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé změny čekají na odeslání."
+          }
+        }
+      }
+    },
+    "Some changes haven't reached the server yet. Dex tries to send them first." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé změny se zatím nedostaly na server. Dex se je nejdřív pokusí odeslat."
+          }
+        }
+      }
+    },
+    "Some sets couldn't be downloaded. Try again to fetch just those." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé sady se nepodařilo stáhnout. Zkuste to znovu a stáhnou se jen ty."
+          }
+        }
+      }
+    },
+    "Space used" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Využité místo"
+          }
+        }
+      }
+    },
+    "Spent %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utraceno %@"
+          }
+        }
+      }
+    },
+    "Stats" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistiky"
+          }
+        }
+      }
+    },
+    "Sync now" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizovat"
+          }
+        }
+      }
+    },
+    "Sync problem" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problém se synchronizací"
+          }
+        }
+      }
+    },
+    "Synced %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizováno %@."
+          }
+        }
+      }
+    },
+    "Syncing…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizuji…"
+          }
+        }
+      }
+    },
+    "Syncs with Nucleus" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizace s Nucleus"
+          }
+        }
+      }
+    },
+    "System" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systém"
+          }
+        }
+      }
+    },
+    "Take out" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyndat"
+          }
+        }
+      }
+    },
+    "Thai" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thajština"
+          }
+        }
+      }
+    },
+    "The camera isn't available. Allow camera access in Settings." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoaparát není k dispozici. Povolte přístup k němu v Nastavení."
+          }
+        }
+      }
+    },
+    "The cards stay in your collection." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karty zůstanou ve sbírce."
+          }
+        }
+      }
+    },
+    "The catalog on this device doesn't have this card. Update the catalog and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog v tomto zařízení tuto kartu nemá. Aktualizujte katalog a zkuste to znovu."
+          }
+        }
+      }
+    },
+    "The chart fills in as Dex checks this card's price. Add it to your collection or track it to start." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graf se plní, jak Dex kontroluje cenu karty. Začněte tím, že ji přidáte do sbírky nebo ji budete sledovat."
+          }
+        }
+      }
+    },
+    "The server didn't accept this code." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server tento kód nepřijal."
+          }
+        }
+      }
+    },
+    "The server has no cards yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server zatím nemá žádné karty"
+          }
+        }
+      }
+    },
+    "The server's card database is empty. An admin fills it from Dex's settings on the web." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Databáze karet na serveru je prázdná. Správce ji naplní v nastavení Dexu na webu."
+          }
+        }
+      }
+    },
+    "The sets you're closest to completing." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sady, které máte nejblíž ke kompletaci."
+          }
+        }
+      }
+    },
+    "The sign-in was denied." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlášení bylo zamítnuto."
+          }
+        }
+      }
+    },
+    "The whole catalog" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celý katalog"
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motiv"
+          }
+        }
+      }
+    },
+    "This account can't use Dex on the server." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento účet nemůže Dex na serveru používat."
+          }
+        }
+      }
+    },
+    "This code has expired. Show a new one and scan again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platnost kódu vypršela. Zobrazte nový a naskenujte ho znovu."
+          }
+        }
+      }
+    },
+    "This code is for another server." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kód patří k jinému serveru."
+          }
+        }
+      }
+    },
+    "This code was already scanned. Show a new one and scan again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kód už byl naskenován. Zobrazte nový a naskenujte ho znovu."
+          }
+        }
+      }
+    },
+    "This isn't a Nucleus ID server." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle není server Nucleus ID."
+          }
+        }
+      }
+    },
+    "This isn't a Nucleus server code." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle není kód serveru Nucleus."
+          }
+        }
+      }
+    },
+    "This isn't a Nucleus server setup." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle není nastavení serveru Nucleus."
+          }
+        }
+      }
+    },
+    "This isn't a Nucleus sign-in code." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle není přihlašovací kód Nucleus."
+          }
+        }
+      }
+    },
+    "This series has no sets yet." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato série zatím nemá žádné sady."
+          }
+        }
+      }
+    },
+    "This server needs https." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento server vyžaduje https."
+          }
+        }
+      }
+    },
+    "This server's certificate isn't trusted." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certifikát tohoto serveru není důvěryhodný."
+          }
+        }
+      }
+    },
+    "Too many tries. Wait a minute and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Příliš mnoho pokusů. Chvíli počkejte a zkuste to znovu."
+          }
+        }
+      }
+    },
+    "Track price" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sledovat cenu"
+          }
+        }
+      }
+    },
+    "Try another name or fewer filters." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkuste jiný název nebo méně filtrů."
+          }
+        }
+      }
+    },
+    "Type a name, a number or a code like PRE 124." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napište název, číslo nebo kód jako PRE 124."
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpět"
+          }
+        }
+      }
+    },
+    "Unfavorite" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat z oblíbených"
+          }
+        }
+      }
+    },
+    "Unknown" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neznámé"
+          }
+        }
+      }
+    },
+    "Updated" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizováno"
+          }
+        }
+      }
+    },
+    "Use server" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít server"
+          }
+        }
+      }
+    },
+    "Use server %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít server %@?"
+          }
+        }
+      }
+    },
+    "Value" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodnota"
+          }
+        }
+      }
+    },
+    "Value over time" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vývoj hodnoty"
+          }
+        }
+      }
+    },
+    "Values are never converted: euro prices stay in euros, dollar prices in dollars." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodnoty se nikdy nepřevádějí: eurové ceny zůstávají v eurech, dolarové v dolarech."
+          }
+        }
+      }
+    },
+    "Where it's from, its story…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkud je, jeho příběh…"
+          }
+        }
+      }
+    },
+    "Works offline" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funguje offline"
+          }
+        }
+      }
+    },
+    "You have %lld" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Máte %lld kusy"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Máte %lld kusů"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Máte %lld kus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Máte %lld kusů"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You're already signed in." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už jste přihlášeni."
+          }
+        }
+      }
+    },
+    "You've completed every set in this series." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V této sérii máte všechny sady kompletní."
+          }
+        }
+      }
+    },
+    "Your account lives on a Nucleus server you or your administrator run. Enter its address to sign in." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš účet je na serveru Nucleus, který provozujete vy nebo váš správce. Pro přihlášení zadejte jeho adresu."
+          }
+        }
+      }
+    },
+    "Your apps switch to it the next time they open." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace se na něj přepnou při příštím otevření."
+          }
+        }
+      }
+    },
+    "Your collection and binders stay. Browsing needs the catalog downloaded again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sbírka a alba zůstanou. Pro procházení bude potřeba katalog stáhnout znovu."
+          }
+        }
+      }
+    },
+    "Your collection and the catalog live on this iPhone, even when the server is down." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sbírka i katalog jsou v tomto iPhonu, i když server neběží."
+          }
+        }
+      }
+    },
+    "Your collection is kept on this iPhone. Sign in to sync it with your Nucleus server and your other devices." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sbírka je uložená v tomto iPhonu. Přihlaste se a synchronizujte ji se serverem Nucleus a dalšími zařízeními."
+          }
+        }
+      }
+    },
+    "Your collection stays on the server either way." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sbírka na serveru zůstane v každém případě."
+          }
+        }
+      }
+    },
+    "cards" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "karty"
+          }
+        }
+      }
+    },
+    "copies" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kusy"
+          }
+        }
+      }
+    },
+    "favorites" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oblíbené"
+          }
+        }
+      }
+    },
+    "nucleus…home" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nucleus…home"
+          }
+        }
+      }
+    },
+    "series" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "série"
+          }
+        }
+      }
+    },
+    "sets" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sady"
+          }
+        }
+      }
+    },
+    "sets complete" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kompletní sady"
+          }
+        }
+      }
+    },
+    "value" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hodnota"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
