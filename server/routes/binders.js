@@ -1,19 +1,16 @@
 import { Router } from 'express'
-import path from 'path'
-import fs from 'node:fs'
-import { fileURLToPath } from 'url'
 import Binder, { LAYOUTS, SLOTS_PER_PAGE } from '../models/Binder.js'
 import Card from '../models/Card.js'
 import Set_ from '../models/Set.js'
 import CollectionItem from '../models/CollectionItem.js'
 import { shapeCard, shapeItem } from './catalog.js'
+import { publicUrl, unlinkUpload } from '../utils/uploads.js'
 import {
   listFilterFor, roleFor, activePolicyId,
   canView, canEditCards, canEditBinder, canDelete,
 } from '../utils/binderAccess.js'
 
 const router = Router()
-const uploadsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads')
 
 // 404 rather than 403 so binder ids can't be probed for existence.
 async function loadFor(req, res) {
@@ -35,7 +32,7 @@ async function resolveCovers(binders) {
   const cardArt = new Map(cards.map((c) => [c.cardId, c.images?.large || c.images?.small]))
   return (b) => {
     const c = b.cover || {}
-    if (c.kind === 'upload') return c.url || null
+    if (c.kind === 'upload') return publicUrl(c.url) || null
     if (c.kind === 'set') return setLogo.get(c.refId) || null
     if (c.kind === 'card') return cardArt.get(c.refId) || null
     return null
@@ -50,7 +47,7 @@ function shapeBinder(b, role, coverUrl) {
     pageCount: b.pageCount,
     slotsPerPage: SLOTS_PER_PAGE[b.layout] ?? 9,
     cardCount: (b.slots || []).length,
-    cover: b.cover || { kind: 'none' },
+    cover: b.cover ? { ...b.cover, url: publicUrl(b.cover.url) } : { kind: 'none' },
     coverUrl,
     role,
     canEditCards: canEditCards(role),
@@ -256,10 +253,5 @@ function sanitizeCover(cover) {
   return { kind: 'none', url: '', refId: '' }
 }
 
-function unlinkUpload(url) {
-  if (url?.startsWith('/uploads/')) {
-    fs.unlink(path.join(uploadsDir, path.basename(url)), () => {})
-  }
-}
 
 export default router

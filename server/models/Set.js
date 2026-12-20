@@ -14,6 +14,7 @@ const setSchema = new mongoose.Schema(
     logoUrl: { type: String, default: null },
     legalities: { type: mongoose.Schema.Types.Mixed, default: {} },
     source: { type: String, default: 'pokemontcgio' },
+    language: { type: String, default: 'en', index: true },
   },
   { timestamps: true }
 )

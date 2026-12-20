@@ -141,6 +141,7 @@ export function shapeSeries(s) {
     cardCount: s.cardCount || 0,
     firstRelease: s.firstRelease || null,
     lastRelease: s.lastRelease || null,
+    language: s.language || 'en',
   }
 }
 
@@ -156,6 +157,7 @@ export function shapeSet(s) {
     ptcgoCode: s.ptcgoCode || '',
     symbolUrl: s.symbolUrl || null,
     logoUrl: s.logoUrl || null,
+    language: s.language || 'en',
   }
 }
 

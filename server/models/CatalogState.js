@@ -6,6 +6,8 @@ const catalogStateSchema = new mongoose.Schema(
 
     sourceId: { type: String, default: 'pokemontcgio' },
     apiKey: { type: String, default: '', select: false },
+    // TCGdex languages synced after the English source.
+    languages: { type: [String], default: [] },
 
     status: { type: String, enum: ['idle', 'running', 'error'], default: 'idle' },
     phase: { type: String, default: '' },

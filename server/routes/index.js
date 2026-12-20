@@ -7,12 +7,14 @@ import collection from './collection.js'
 import binders from './binders.js'
 import settings from './settings.js'
 import admin from './admin.js'
+import uploads from './uploads.js'
 
 const router = Router()
 router.use(requireAuth)
 
 router.use(settings)
 router.use(admin)
+router.use(uploads)
 router.use(search)
 router.use(collection)
 router.use(binders)

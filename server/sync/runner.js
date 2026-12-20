@@ -3,6 +3,7 @@ import Set_ from '../models/Set.js'
 import Card from '../models/Card.js'
 import CatalogState from '../models/CatalogState.js'
 import { getSourceById, DEFAULT_SOURCE_ID } from '../sources/index.js'
+import TcgdexSource, { LANGUAGES } from '../sources/TcgdexSource.js'
 import { normalizeName, numberSortKey, seriesSlug } from '../utils/normalize.js'
 
 let inFlight = false
@@ -160,6 +161,15 @@ export async function runSync({ force = false } = {}) {
       await patchState({ processed, cardsWritten, cursorSetId: set.setId })
     }
 
+    const languages = (config.languages || []).filter((l) => LANGUAGES.includes(l))
+    if (languages.length) {
+      await patchState({ phase: 'languages' })
+      const intl = await syncLanguages(languages, { force, localCounts })
+      cardsWritten += intl.cardsWritten
+      failedSets.push(...intl.failed)
+      await patchState({ cardsWritten })
+    }
+
     await patchState({ phase: 'series' })
     await rebuildSeries()
 
@@ -194,6 +204,82 @@ export async function runSync({ force = false } = {}) {
   }
 }
 
+const tcgdex = new TcgdexSource()
+
+/** Each enabled language from TCGdex; sets already complete here are skipped unless forced. */
+async function syncLanguages(languages, { force, localCounts }) {
+  let cardsWritten = 0
+  const failed = []
+  for (const lang of languages) {
+    let briefs
+    try {
+      briefs = await tcgdex.listSets(lang)
+    } catch (err) {
+      console.warn(`[dex] TCGdex ${lang} unavailable (${err.message})`)
+      failed.push(`${lang}:*`)
+      continue
+    }
+    // TCGdex's count can exceed the cards it actually lists; compare with what the last fetch stored.
+    const stored = new Map((await Set_.find({ language: lang }).select('setId total').lean()).map((s) => [s.setId, s.total]))
+    for (const brief of briefs) {
+      const have = localCounts.get(brief.setId) ?? 0
+      if (!force && have > 0 && have >= (stored.get(brief.setId) ?? brief.total)) continue
+      try {
+        const { set, cards } = await tcgdex.fetchSet(lang, brief.bareId)
+        // Many sets are listed without cards yet; leave them out until they have some.
+        if (!cards.length) continue
+        await Set_.updateOne({ setId: set.setId }, { $set: { ...set, legalities: {}, source: tcgdex.id } }, { upsert: true })
+        {
+          await Card.bulkWrite(
+            cards.map((c) => ({
+              updateOne: {
+                filter: { cardId: c.cardId },
+                // Prices and details the phone filled in aren't known here; keep any already stored.
+                update: {
+                  $set: {
+                    name: c.name, searchName: normalizeName(c.name), setId: set.setId, setName: set.name,
+                    seriesId: set.seriesId, seriesName: set.seriesName, number: c.number, numberSort: numberSortKey(c.number),
+                    language: lang, images: c.images, source: tcgdex.id,
+                  },
+                  $setOnInsert: { rarity: '', supertype: '', subtypes: [], types: [], artist: '', flavorText: '', nationalPokedexNumbers: [], marketValue: {}, prices: {}, links: {} },
+                },
+                upsert: true,
+              },
+            })),
+            { ordered: false }
+          )
+          cardsWritten += cards.length
+        }
+      } catch (err) {
+        console.warn(`[dex] TCGdex set ${brief.setId} failed (${err.message})`)
+        failed.push(brief.setId)
+      }
+    }
+  }
+  return { cardsWritten, failed }
+}
+
+/** Fetches only what's new once a day, so new releases appear without an admin running the sync. */
+export function scheduleDailySync() {
+  const DAY = 24 * 60 * 60 * 1000
+  const check = async () => {
+    try {
+      const state = await loadConfig()
+      if (inFlight || state.status === 'running') return
+      // Only top up a catalog an admin has filled once; the first full download stays a deliberate step.
+      if ((state.counts?.cards ?? 0) === 0) return
+      const last = state.finishedAt ? new Date(state.finishedAt).getTime() : 0
+      if (Date.now() - last < DAY) return
+      console.log('[dex] daily catalog top-up')
+      await runSync({ force: false })
+    } catch (err) {
+      console.warn('[dex] daily sync check failed:', err.message)
+    }
+  }
+  setTimeout(check, 60 * 1000)
+  setInterval(check, 60 * 60 * 1000).unref()
+}
+
 export async function rebuildSeries() {
   const grouped = await Set_.aggregate([
     { $sort: { releaseDate: -1 } },
@@ -201,6 +287,7 @@ export async function rebuildSeries() {
       $group: {
         _id: '$seriesId',
         name: { $first: '$seriesName' },
+        language: { $first: '$language' },
         setCount: { $sum: 1 },
         cardCount: { $sum: '$total' },
         firstRelease: { $min: '$releaseDate' },
@@ -219,6 +306,7 @@ export async function rebuildSeries() {
         update: {
           $set: {
             name: g.name || g._id,
+            language: g.language || 'en',
             artworkPool: g.logos.filter(Boolean),
             setCount: g.setCount,
             cardCount: g.cardCount,

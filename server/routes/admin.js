@@ -1,7 +1,4 @@
 import { Router } from 'express'
-import path from 'path'
-import fs from 'node:fs'
-import { fileURLToPath } from 'url'
 import Series from '../models/Series.js'
 import Binder from '../models/Binder.js'
 import CollectionItem from '../models/CollectionItem.js'
@@ -10,9 +7,10 @@ import CatalogState from '../models/CatalogState.js'
 import { requireAdmin } from '../middleware/auth.js'
 import { describeSources } from '../sources/index.js'
 import { runSync, isRunning, loadConfig } from '../sync/runner.js'
+import { LANGUAGES } from '../sources/TcgdexSource.js'
+import { unlinkUpload } from '../utils/uploads.js'
 
 const router = Router()
-const uploadsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads')
 
 router.get('/admin/catalog', requireAdmin, async (_req, res) => {
   try {
@@ -20,6 +18,8 @@ router.get('/admin/catalog', requireAdmin, async (_req, res) => {
     res.json({
       sourceId: config.sourceId,
       hasApiKey: !!config.apiKey,
+      languages: config.languages || [],
+      availableLanguages: LANGUAGES,
       sources: describeSources(config),
       running: isRunning() || config.status === 'running',
       status: config.status,
@@ -42,9 +42,10 @@ router.patch('/admin/catalog', requireAdmin, async (req, res) => {
     const patch = {}
     if (req.body?.sourceId !== undefined) patch.sourceId = String(req.body.sourceId)
     if (req.body?.apiKey !== undefined) patch.apiKey = String(req.body.apiKey)
+    if (Array.isArray(req.body?.languages)) patch.languages = req.body.languages.map(String).filter((l) => LANGUAGES.includes(l))
     await CatalogState.findOneAndUpdate({ key: 'catalog' }, { $set: patch }, { upsert: true })
     const config = await loadConfig()
-    res.json({ sourceId: config.sourceId, hasApiKey: !!config.apiKey })
+    res.json({ sourceId: config.sourceId, hasApiKey: !!config.apiKey, languages: config.languages || [] })
   } catch (err) {
     res.status(400).json({ error: err.message })
   }
@@ -81,9 +82,7 @@ router.post('/users/:userId/teardown', requireAdmin, async (req, res) => {
   try {
     const binders = await Binder.find({ profileId: req.params.userId }).select('cover').lean()
     for (const b of binders) {
-      if (b.cover?.kind === 'upload' && b.cover.url?.startsWith('/uploads/')) {
-        fs.unlink(path.join(uploadsDir, path.basename(b.cover.url)), () => {})
-      }
+      if (b.cover?.kind === 'upload') unlinkUpload(b.cover.url)
     }
     const [items] = await Promise.all([
       CollectionItem.deleteMany({ profileId: req.params.userId }),

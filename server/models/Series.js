@@ -10,6 +10,7 @@ const seriesSchema = new mongoose.Schema(
     cardCount: { type: Number, default: 0 },
     firstRelease: { type: Date, default: null },
     lastRelease: { type: Date, default: null },
+    language: { type: String, default: 'en' },
   },
   { timestamps: true }
 )

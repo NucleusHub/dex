@@ -47,7 +47,7 @@ export const setSeriesArtwork = (seriesId, artworkUrl) =>
 export async function uploadCover(file) {
   const form = new FormData()
   form.append('image', file)
-  const res = await fetch('/api/upload', { method: 'POST', credentials: 'include', body: form })
+  const res = await fetch('/api/dex/upload', { method: 'POST', credentials: 'include', body: form })
   if (!res.ok) throw new Error('Upload failed')
   return (await res.json()).url
 }

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '@core/useI18n.js'
 import { useSettingsModal } from '@core/useSettingsModal.js'
 import BackgroundBlobs from '@core/BackgroundBlobs.vue'
@@ -17,6 +17,14 @@ const { t, locale } = useI18n()
 const { series, stats, catalogState, loading, error, load, reload, watchSync, stopWatchingSync } = useCatalog()
 const { totalOwned } = useCollection()
 const { open: settingsOpen, closeSettings } = useSettingsModal()
+
+// English first, then the TCGdex languages an admin switched on.
+const language = ref('en')
+const languages = computed(() => {
+  const present = new Set(series.value.map((s) => s.language || 'en'))
+  return ['en', 'ja', 'ko', 'zh-tw', 'zh-cn', 'th', 'id'].filter((l) => present.has(l))
+})
+const shownSeries = computed(() => series.value.filter((s) => (s.language || 'en') === language.value))
 
 const totalCards = computed(() => series.value.reduce((n, s) => n + (s.cardCount || 0), 0))
 
@@ -85,8 +93,23 @@ onBeforeUnmount(stopWatchingSync)
             {{ t('dex.sync.runningInline', { processed: catalogState?.processed ?? 0, total: catalogState?.total ?? 0 }) }}
           </div>
 
+          <div v-if="languages.length > 1" class="flex flex-wrap gap-2">
+            <button
+              v-for="lang in languages"
+              :key="lang"
+              class="cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium transition-colors"
+              :class="language === lang
+                ? 'bg-indigo-600 text-white'
+                : 'bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15'"
+              :aria-pressed="language === lang"
+              @click="language = lang"
+            >
+              {{ lang === 'en' ? 'English' : t(`dex.settings.lang.${lang}`) }}
+            </button>
+          </div>
+
           <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 nuc-stagger" style="--nuc-step: 40ms">
-            <SeriesCard v-for="s in series" :key="s.seriesId" :series="s" />
+            <SeriesCard v-for="s in shownSeries" :key="s.seriesId" :series="s" />
           </section>
         </template>
       </main>

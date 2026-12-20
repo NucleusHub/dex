@@ -2,7 +2,7 @@
   "id": "dex",
   "name": "Dex",
   "description": "Your Pokémon TCG collection",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "manifestVersion": 1,
   "compatibility": {
     "nucleus": ">=0.1.0 <1.0.0"
@@ -16,6 +16,9 @@
   "hub": {
     "showInSidebar": true,
     "showOnDashboard": true
+  },
+  "nucleusId": {
+    "clientId": "dex"
   },
   "nginx": {
     "routes": [

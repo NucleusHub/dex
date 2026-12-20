@@ -82,6 +82,23 @@ async function saveKey() {
   }
 }
 
+const savingLanguages = ref(false)
+
+async function toggleLanguage(lang) {
+  const current = catalog.value?.languages ?? []
+  const languages = current.includes(lang) ? current.filter((l) => l !== lang) : [...current, lang]
+  savingLanguages.value = true
+  error.value = ''
+  try {
+    await saveAdminCatalog({ languages })
+    await loadCatalog()
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    savingLanguages.value = false
+  }
+}
+
 async function sync(force) {
   starting.value = true
   error.value = ''
@@ -241,6 +258,28 @@ const INPUT =
             <Icon name="refresh" :sw="2" class="w-4 h-4" />
             {{ t('dex.sync.full') }}
           </button>
+        </div>
+
+        <p :class="HINT">{{ t('dex.settings.autoSync') }}</p>
+
+        <div class="flex flex-col gap-1.5 pt-1">
+          <span :class="LABEL">{{ t('dex.settings.languages') }}</span>
+          <p :class="HINT">{{ t('dex.settings.languagesHint') }}</p>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <button
+              v-for="lang in catalog?.availableLanguages ?? []"
+              :key="lang"
+              class="cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60"
+              :class="catalog?.languages?.includes(lang)
+                ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                : 'bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15'"
+              :disabled="savingLanguages || catalog?.running"
+              :aria-pressed="catalog?.languages?.includes(lang)"
+              @click="toggleLanguage(lang)"
+            >
+              {{ t(`dex.settings.lang.${lang}`) }}
+            </button>
+          </div>
         </div>
 
         <div class="flex flex-col gap-1.5 pt-1">
