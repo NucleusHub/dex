@@ -182,6 +182,7 @@
   "dex.settings.phase.sets": "Fetching sets",
   "dex.settings.phase.cards": "Fetching cards",
   "dex.settings.phase.series": "Building series",
+  "dex.settings.phase.english": "Fetching extra English sets",
   "dex.settings.phase.languages": "Fetching other languages",
   "dex.settings.apiKey": "Pokémon TCG API key",
   "dex.settings.apiKeyHint": "Optional. Syncing works without one, just more slowly. A key raises the rate limit.",

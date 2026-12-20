@@ -182,6 +182,7 @@
   "dex.settings.phase.sets": "Stahuju sety",
   "dex.settings.phase.cards": "Stahuju karty",
   "dex.settings.phase.series": "Skládám série",
+  "dex.settings.phase.english": "Stahuju další anglické sety",
   "dex.settings.phase.languages": "Stahuju další jazyky",
   "dex.settings.apiKey": "API klíč k Pokémon TCG API",
   "dex.settings.apiKeyHint": "Nepovinné. Sync funguje i bez něj, jen pomaleji. Klíč zvedne rate limit.",

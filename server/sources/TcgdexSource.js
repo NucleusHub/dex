@@ -1,10 +1,17 @@
 // International sets from TCGdex. Ids are prefixed with the language ("ja:M2", "ja:M2-013"),
 // the same scheme the iOS app uses, so cards added on a phone sync here.
+import { normalizeName } from '../utils/normalize.js'
+
 const BASE = 'https://api.tcgdex.net/v2'
 const MAX_RETRIES = 4
 const PACE_MS = 150
 
 export const LANGUAGES = ['ja', 'ko', 'zh-tw', 'zh-cn', 'th', 'id']
+
+/** TCG Pocket ids (A1, B2a, P-A…), listed among the English sets. */
+export function isPocket(bareId) {
+  return bareId === 'P-A' || /^[AB]\d/.test(bareId)
+}
 
 export default class TcgdexSource {
   id = 'tcgdex'
@@ -26,27 +33,32 @@ export default class TcgdexSource {
     throw lastErr || new Error('request failed')
   }
 
-  /** The language's sets, without details: [{ setId, total }]. */
+  /** The language's sets, without details: [{ setId, bareId, name, total }]. */
   async listSets(lang) {
     const rows = await this._get(`/${lang}/sets`)
     return (Array.isArray(rows) ? rows : []).map((s) => ({
       setId: `${lang}:${s.id}`,
       bareId: s.id,
+      name: s.name || '',
       total: num(s.cardCount?.total) ?? 0,
     }))
   }
 
-  /** One set with its cards. TCGdex's set listing is slim: rarity and prices come per card, which the app fetches itself. */
-  async fetchSet(lang, bareId) {
+  /** One set with its cards. TCGdex's set listing is slim: rarity and prices come per card, which the app fetches itself.
+   *  `seriesByName` (normalized name -> { seriesId, seriesName }) files English sets under series that already exist. */
+  async fetchSet(lang, bareId, seriesByName = new Map()) {
     await sleep(PACE_MS)
     const d = await this._get(`/${lang}/sets/${encodeURIComponent(bareId)}`)
     const setId = `${lang}:${d.id}`
+    // TCG Pocket, the digital game, has no physical cards to collect.
+    if (d.serie?.id === 'tcgp') return { set: null, cards: [] }
     const cards = Array.isArray(d.cards) ? d.cards : []
+    const known = seriesByName.get(normalizeName(d.serie?.name))
     const set = {
       setId,
       name: d.name || d.id,
-      seriesId: `${lang}:${d.serie?.id || 'other'}`,
-      seriesName: d.serie?.name || '',
+      seriesId: known?.seriesId || `${lang}:${d.serie?.id || 'other'}`,
+      seriesName: known?.seriesName || d.serie?.name || '',
       printedTotal: num(d.cardCount?.official) ?? 0,
       total: cards.length || num(d.cardCount?.total) || 0,
       releaseDate: parseDate(d.releaseDate),
