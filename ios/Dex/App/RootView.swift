@@ -20,15 +20,18 @@ struct RootView: View {
         NavigationStack(path: $navigator.path) {
             HomeView()
                 .navigationDestination(for: Route.self) { route in
-                    switch route {
-                    case .series(let id): SeriesPage(seriesId: id)
-                    case .set(let id): SetPage(setId: id)
-                    case .binder(let id): BinderPage(binderID: id)
-                    case .search: SearchPage()
-                    case .settings: SettingsView()
-                    case .profile: ProfileView()
-                    case .catalog: CatalogSettingsView()
+                    Group {
+                        switch route {
+                        case .series(let id): SeriesPage(seriesId: id)
+                        case .set(let id): SetPage(setId: id)
+                        case .binder(let id): BinderPage(binderID: id)
+                        case .search: SearchPage()
+                        case .settings: SettingsView()
+                        case .profile: ProfileView()
+                        case .catalog: CatalogSettingsView()
+                        }
                     }
+                    .fullSwipeBack { if !navigator.path.isEmpty { navigator.path.removeLast() } }
                 }
         }
         .sheet(item: $navigator.sheet) { sheetView($0) }

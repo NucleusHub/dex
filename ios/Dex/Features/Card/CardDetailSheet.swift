@@ -127,18 +127,16 @@ private struct CardDetailPage: View {
                     .fixedSize()
                 }
                 NucleusRow("Condition", icon: IconTile("sparkles", tint: .amber)) {
-                    Picker("Condition", selection: Binding(get: { item.condition }, set: { c in store.updateItem(card.cardId) { $0.condition = c } })) {
+                    MenuPicker("Condition", selection: Binding(get: { item.condition }, set: { c in store.updateItem(card.cardId) { $0.condition = c } }),
+                               label: Text(verbatim: item.condition.title), maxWidth: 190) {
                         ForEach(Condition.allCases) { Text(verbatim: "\($0.title) (\($0.short))").tag($0) }
                     }
-                    .labelsHidden()
                 }
                 NucleusRow("Language", icon: IconTile("globe", tint: .sky)) {
-                    Picker("Language", selection: Binding(get: { item.language }, set: { l in store.updateItem(card.cardId) { $0.language = l } })) {
-                        ForEach(Self.languages, id: \.self) { code in
-                            Text(verbatim: Locale.current.localizedString(forLanguageCode: code)?.capitalized ?? code).tag(code)
-                        }
+                    MenuPicker("Language", selection: Binding(get: { item.language }, set: { l in store.updateItem(card.cardId) { $0.language = l } }),
+                               label: Text(verbatim: Self.languageName(item.language)), maxWidth: 190) {
+                        ForEach(Self.languages, id: \.self) { code in Text(verbatim: Self.languageName(code)).tag(code) }
                     }
-                    .labelsHidden()
                 }
                 NucleusRow("Favorite", icon: IconTile("heart.fill", tint: .pink)) {
                     Toggle("Favorite", isOn: Binding(get: { item.favorite }, set: { f in store.updateItem(card.cardId) { $0.favorite = f } })).labelsHidden()
@@ -205,7 +203,7 @@ private struct CardDetailPage: View {
     private func facts(_ card: Card) -> some View {
         NucleusSection("Details") {
             if !card.supertype.isEmpty { fact("Card type", ([card.supertype] + card.subtypes).joined(separator: " · ")) }
-            if !card.types.isEmpty { fact("Energy type", card.types.joined(separator: ", ")) }
+            if !card.types.isEmpty { fact("Energy type", card.types.map(EnergyName.of).joined(separator: ", ")) }
             if !card.artist.isEmpty { fact("Illustrator", card.artist) }
             if !card.nationalPokedexNumbers.isEmpty { fact("Pokédex", card.nationalPokedexNumbers.map { "#\($0)" }.joined(separator: ", ")) }
             if let set = catalog.set(card.setId) { fact("Released", Format.longDate(set.releaseDate)) }
@@ -226,6 +224,10 @@ private struct CardDetailPage: View {
     }
 
     static let languages = ["en", "ja", "de", "fr", "it", "es", "pt", "ko", "zh", "cs", "pl", "nl", "ru"]
+
+    static func languageName(_ code: String) -> String {
+        Locale.current.localizedString(forLanguageCode: code)?.capitalized ?? code
+    }
 }
 
 /// Notes, saved when editing ends rather than on every keystroke.

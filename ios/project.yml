@@ -93,14 +93,28 @@ targets:
         BUNDLE_LOADER: $(TEST_HOST)
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Dex.app/Dex
 
+  DexUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: DexUITests
+    dependencies:
+      - target: Dex
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Dex
+
 schemes:
   Dex:
     build:
       targets:
         Dex: all
         DexTests: [test]
+        DexUITests: [test]
     test:
       targets:
         - DexTests
+        - DexUITests
     run:
       config: Debug

@@ -32,7 +32,8 @@ struct ScannerView: View {
             if catalog.isEmpty {
                 VStack { Spacer(); CatalogEmptyView().padding(16); Spacer() }
             } else if liveAvailable {
-                LiveTextScanner(roi: roi, controller: controller) { handleLive($0) }.ignoresSafeArea()
+                LiveTextScanner(roi: roi, languages: TextReader.languages(for: catalog.languages), controller: controller) { handleLive($0) }
+                    .ignoresSafeArea()
                 dimmedOutside.ignoresSafeArea()
                 frameGuide
             } else {
@@ -45,6 +46,7 @@ struct ScannerView: View {
                 if !added.isEmpty { tray }
             }
         }
+        .onDisappear { controller.stop() }
         .onChange(of: photo) { _, item in
             guard let item else { return }
             Task { await readPhoto(item) }
@@ -55,7 +57,7 @@ struct ScannerView: View {
 
     private var topBar: some View {
         HStack(spacing: 10) {
-            GlassCircleButton("xmark") { dismiss() }.accessibilityLabel("Close")
+            GlassCircleButton("xmark") { close() }.accessibilityLabel("Close")
             Spacer()
             if liveAvailable {
                 Button {
@@ -231,7 +233,7 @@ struct ScannerView: View {
     /// One live frame's text from inside the frame. Only a settled card reaches the panel.
     private func handleLive(_ lines: [String]) {
         guard !frozen, !reading else { return }
-        let found = CardMatcher(catalog: catalog).match(lines)
+        let found = CardMatcher(catalog: catalog).match(lines, thorough: false)
         // A name alone (no number) is too vague to lock on live; the still or a tap can still pick it.
         let best = found.first.flatMap { $0.score >= 0.5 ? $0 : nil }
         guard stabilizer.feed(best?.card.cardId) else { return }
@@ -273,6 +275,12 @@ struct ScannerView: View {
     }
 
     // MARK: Actions
+
+    /// The camera stops before the page slides away: VisionKit crashes reading a frame whose scan area has left the view.
+    private func close() {
+        controller.stop()
+        dismiss()
+    }
 
     private func subtitle(_ s: CardSummary) -> String {
         guard let set = catalog.set(s.setId) else { return s.number }
@@ -319,10 +327,16 @@ struct ScannerView: View {
 @MainActor
 final class ScannerController {
     weak var scanner: DataScannerViewController?
+    private(set) var stopped = false
+
+    func stop() {
+        stopped = true
+        scanner?.stopScanning()
+    }
 
     /// A full-resolution still, cropped to `rect` (in the scanner view's coordinates).
     func capture(cropTo rect: CGRect) async -> CGImage? {
-        guard let scanner, let photo = try? await scanner.capturePhoto() else { return nil }
+        guard let scanner, !stopped, let photo = try? await scanner.capturePhoto() else { return nil }
         return Self.crop(photo, to: rect, in: scanner.view.bounds.size)
     }
 
@@ -343,25 +357,24 @@ final class ScannerController {
     }
 }
 
-/// VisionKit's live text scanner, limited to `roi` and reporting the lines inside it.
+/// VisionKit's live text scanner, limited to `roi` (screen coordinates) and reporting the lines inside it.
 private struct LiveTextScanner: UIViewControllerRepresentable {
     let roi: CGRect
+    let languages: [String]
     let controller: ScannerController
     let onLines: ([String]) -> Void
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
-        let vc = DataScannerViewController(recognizedDataTypes: [.text(languages: TextReader.languages)], qualityLevel: .accurate,
+        // Balanced reads printed card text fine and keeps the preview smooth; accurate lags.
+        let vc = DataScannerViewController(recognizedDataTypes: [.text(languages: languages)], qualityLevel: .balanced,
                                            recognizesMultipleItems: true, isHighFrameRateTrackingEnabled: false, isHighlightingEnabled: false)
         vc.delegate = context.coordinator
         controller.scanner = vc
-        try? vc.startScanning()
         return vc
     }
 
     func updateUIViewController(_ vc: DataScannerViewController, context: Context) {
-        context.coordinator.roi = roi
-        if !roi.isEmpty, vc.regionOfInterest != roi { vc.regionOfInterest = roi }
-        if !vc.isScanning { try? vc.startScanning() }
+        context.coordinator.apply(roi, to: vc, controller: controller)
     }
 
     static func dismantleUIViewController(_ vc: DataScannerViewController, coordinator: Coordinator) { vc.stopScanning() }
@@ -371,8 +384,30 @@ private struct LiveTextScanner: UIViewControllerRepresentable {
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         let onLines: ([String]) -> Void
         var roi: CGRect = .zero
+        private var lastReport = Date.distantPast
 
         init(onLines: @escaping ([String]) -> Void) { self.onLines = onLines }
+
+        /// Starts once the view is on screen, which can be a moment after SwiftUI first updates it.
+        @MainActor
+        func apply(_ screenRect: CGRect, to vc: DataScannerViewController, controller: ScannerController, attempt: Int = 0) {
+            guard !controller.stopped else { return }
+            guard vc.view.window != nil else {
+                if attempt < 20 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self, weak vc] in
+                        guard let self, let vc else { return }
+                        self.apply(screenRect, to: vc, controller: controller, attempt: attempt + 1)
+                    }
+                }
+                return
+            }
+            // VisionKit wants the area in its own view's coordinates, inside its bounds.
+            let area = vc.view.convert(screenRect, from: nil).intersection(vc.view.bounds)
+            guard area.width > 50, area.height > 50 else { return }
+            roi = area
+            if vc.regionOfInterest != area { vc.regionOfInterest = area }
+            if !vc.isScanning { try? vc.startScanning() }
+        }
 
         func dataScanner(_ s: DataScannerViewController, didAdd added: [RecognizedItem], allItems: [RecognizedItem]) { report(allItems) }
         func dataScanner(_ s: DataScannerViewController, didUpdate updated: [RecognizedItem], allItems: [RecognizedItem]) { report(allItems) }
@@ -380,6 +415,9 @@ private struct LiveTextScanner: UIViewControllerRepresentable {
 
         /// Every update counts as a frame, even unchanged, so the stabilizer sees agreement accumulate.
         private func report(_ items: [RecognizedItem]) {
+            // VisionKit updates many times a second; a few readings a second settle just as well.
+            guard Date().timeIntervalSince(lastReport) > 0.2 else { return }
+            lastReport = Date()
             let area = roi.isEmpty ? nil : roi.insetBy(dx: -12, dy: -12)
             let lines = items.compactMap { item -> String? in
                 guard case .text(let t) = item else { return nil }
@@ -398,6 +436,12 @@ private struct LiveTextScanner: UIViewControllerRepresentable {
 /// Text in a still picture, with Vision.
 enum TextReader {
     static let languages = ["en-US", "ja-JP", "ko-KR", "zh-Hans", "zh-Hant"]
+
+    /// English plus the catalog's other languages: each extra one slows live reading down.
+    static func languages(for catalog: [String]) -> [String] {
+        let map = ["ja": "ja-JP", "ko": "ko-KR", "zh-cn": "zh-Hans", "zh-tw": "zh-Hant", "th": "th-TH"]
+        return ["en-US"] + catalog.compactMap { map[$0] }
+    }
 
     static func lines(in image: CGImage) async -> [String] {
         await withCheckedContinuation { continuation in

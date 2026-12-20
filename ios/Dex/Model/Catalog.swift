@@ -238,13 +238,46 @@ struct CardSummary: Codable, Hashable, Identifiable {
         language = card.language
         cardId = card.cardId
         name = card.name
-        searchName = Normalize.name(card.name)
+        searchName = Self.searchName(card.name)
         number = card.number
         setId = card.setId
         seriesId = card.seriesId
         rarity = card.rarity
         types = card.types
         image = card.images.small ?? card.images.large
+    }
+
+    /// Japanese, Korean and Chinese names also carry the English Pokémon name, so "Riolu" finds "リオル".
+    static func searchName(_ name: String) -> String {
+        Normalize.name((SpeciesNames.english(in: name) + [name]).joined(separator: " "))
+    }
+}
+
+/// Pokémon names in Japanese, Korean and Chinese mapped to English (`design/species.py`, from PokeAPI).
+enum SpeciesNames {
+    private static let table: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "SpeciesNames", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }()
+
+    /// The English names of the Pokémon inside a card name ("メガルカリオex" → Lucario); empty for Latin names.
+    static func english(in name: String) -> [String] {
+        guard name.unicodeScalars.contains(where: { $0.value > 0x2E7F }) else { return [] }
+        let chars = Array(name)
+        var found: [(range: Range<Int>, english: String)] = []
+        for i in chars.indices {
+            for length in stride(from: min(8, chars.count - i), through: 2, by: -1) {
+                if let english = table[String(chars[i..<(i + length)])] {
+                    found.append((i..<(i + length), english))
+                    break
+                }
+            }
+        }
+        // A name inside a longer one ("ミュウ" in "ミュウツー") is part of it, not a second Pokémon.
+        let kept = found.filter { f in !found.contains { $0.range.count > f.range.count && $0.range.clamped(to: f.range) == f.range } }
+        var seen = Set<String>()
+        return kept.map(\.english).filter { seen.insert($0).inserted }
     }
 }
 

@@ -1,7 +1,7 @@
 import NucleusUI
 import SwiftUI
 
-/// Every card in a set, in collector-number order, filterable by owned/missing and name or number.
+/// Every card in a set, in collector-number order, filterable by owned/missing, element and name or number.
 struct SetPage: View {
     let setId: String
     @Environment(DexStore.self) private var store
@@ -11,6 +11,8 @@ struct SetPage: View {
     @State private var cards: [Card]?
     @State private var owned: CatalogStore.Filter.Owned = .all
     @State private var query = ""
+    /// An energy type, or a non-Pokémon supertype ("Trainer", "Energy") for cards without one.
+    @State private var element: String?
 
     var body: some View {
         let set = catalog.set(setId)
@@ -34,6 +36,7 @@ struct SetPage: View {
                 .padding(.bottom, 16)
             }
             filters.padding(.bottom, 16)
+            if let cards { elementChips(cards) }
             if let cards {
                 let shown = filtered(cards)
                 if shown.isEmpty {
@@ -41,7 +44,7 @@ struct SetPage: View {
                 } else {
                     LazyVGrid(columns: cardGrid(columns: preferences.density.columns), spacing: 14) {
                         ForEach(shown) { card in
-                            Button {
+                            SwipeSafeButton {
                                 navigator.present(.card(CardRequest(cardId: card.cardId, siblings: shown.map(\.cardId))))
                             } label: {
                                 CardTile(card: CardSummary(card), item: store.item(card.cardId),
@@ -87,11 +90,52 @@ struct SetPage: View {
             case .owned: guard store.isOwned(card.cardId) else { return false }
             case .missing: guard !store.isOwned(card.cardId) else { return false }
             }
+            if let element, !Self.elements(of: card).contains(element) { return false }
             if !q.isEmpty {
                 let number = query.trimmingCharacters(in: .whitespaces).lowercased()
                 return Normalize.name(card.name).contains(q) || card.number.lowercased() == number
             }
             return true
+        }
+    }
+
+    private static func elements(of card: Card) -> [String] {
+        card.types.isEmpty && !card.supertype.isEmpty && !card.supertype.hasPrefix("Pok") ? [card.supertype] : card.types
+    }
+
+    /// One chip per element the set has, in the usual energy order; tapping the active one clears it.
+    @ViewBuilder
+    private func elementChips(_ cards: [Card]) -> some View {
+        let order = ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Fairy", "Dragon", "Colorless", "Trainer", "Energy"]
+        let present = Set(cards.flatMap(Self.elements(of:)))
+        let chips = present.sorted { (order.firstIndex(of: $0) ?? 99, $0) < (order.firstIndex(of: $1) ?? 99, $1) }
+        // TCGdex set listings carry no types, so a filter there would hide every card not yet opened.
+        let known = cards.filter { !Self.elements(of: $0).isEmpty }.count
+        if chips.count > 1, known * 10 >= cards.count * 9 {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(chips, id: \.self) { chip in
+                        let active = element == chip
+                        Button {
+                            Haptics.selection()
+                            withAnimation(NucleusMotion.quick) { element = active ? nil : chip }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Circle().fill(EnergyColor.of(chip)).frame(width: 9, height: 9)
+                                Text(verbatim: EnergyName.of(chip)).lineLimit(1)
+                            }
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(active ? .white : Nucleus.primaryText)
+                            .padding(.horizontal, 12)
+                            .frame(height: 34)
+                            .background(Capsule().fill(active ? AnyShapeStyle(Nucleus.primaryGradient) : AnyShapeStyle(Nucleus.well)))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(active ? .isSelected : [])
+                    }
+                }
+            }
+            .padding(.bottom, 16)
         }
     }
 

@@ -15,7 +15,7 @@ struct BindersGrid: View {
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(Array(store.binders.enumerated()), id: \.element.id) { i, b in
-                        Button { navigator.open(.binder(b.id)) } label: { BinderTile(binder: b) }
+                        SwipeSafeButton { navigator.open(.binder(b.id)) } label: { BinderTile(binder: b) }
                             .buttonStyle(NucleusPressStyle(scale: 0.97))
                             .nucleusAppear(i)
                     }
@@ -109,7 +109,7 @@ struct CollectionList: View {
             } else {
                 LazyVGrid(columns: cardGrid(columns: preferences.density.columns), spacing: 14) {
                     ForEach(summaries) { s in
-                        Button {
+                        SwipeSafeButton {
                             navigator.present(.card(CardRequest(cardId: s.cardId, siblings: summaries.map(\.cardId))))
                         } label: { CardTile(card: s, item: store.item(s.cardId), dimUnowned: false) }
                             .buttonStyle(NucleusPressStyle())

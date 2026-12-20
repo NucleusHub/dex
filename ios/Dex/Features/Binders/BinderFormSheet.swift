@@ -37,7 +37,7 @@ struct BinderFormSheet: View {
                 .padding(12)
                 if cover.kind == .set {
                     NucleusRow("Set") {
-                        Picker("Set", selection: $cover.refId) {
+                        MenuPicker("Set", selection: $cover.refId, label: coverLabel(catalog.set(cover.refId)?.name), maxWidth: 200) {
                             Text("Choose…").tag("")
                             ForEach(catalog.series) { s in
                                 Section(s.name) {
@@ -45,16 +45,14 @@ struct BinderFormSheet: View {
                                 }
                             }
                         }
-                        .labelsHidden()
                     }
                 }
                 if cover.kind == .card {
                     NucleusRow("Card") {
-                        Picker("Card", selection: $cover.refId) {
+                        MenuPicker("Card", selection: $cover.refId, label: coverLabel(catalog.summary(cover.refId).map { "\($0.name) · \($0.number)" }), maxWidth: 200) {
                             Text("Choose…").tag("")
                             ForEach(coverCards) { s in Text(verbatim: "\(s.name) · \(s.number)").tag(s.cardId) }
                         }
-                        .labelsHidden()
                     }
                 }
                 if cover.kind == .upload {
@@ -106,6 +104,10 @@ struct BinderFormSheet: View {
     }
 
     /// Cards in the binder first, then the collection, for the cover picker.
+    private func coverLabel(_ name: String?) -> Text {
+        name.map { Text(verbatim: $0) } ?? Text("Choose…")
+    }
+
     private var coverCards: [CardSummary] {
         var ids = existing?.slots.map(\.cardId) ?? []
         ids += store.items.keys.sorted()

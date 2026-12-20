@@ -106,7 +106,7 @@ struct HomeView: View {
         } else {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 ForEach(Array(catalog.series(language: currentLanguage).enumerated()), id: \.element.id) { i, s in
-                    Button { navigator.open(.series(s.seriesId)) } label: {
+                    SwipeSafeButton { navigator.open(.series(s.seriesId)) } label: {
                         SeriesTile(series: s, progress: Progress(owned: store.ownedBySeries[s.seriesId] ?? 0, total: s.cardCount))
                     }
                     .buttonStyle(NucleusPressStyle(scale: 0.97))
@@ -122,21 +122,26 @@ private struct StatsCard: View {
     @Environment(DexStore.self) private var store
     @Environment(CatalogStore.self) private var catalog
     @Environment(PriceStore.self) private var prices
+    @Environment(Preferences.self) private var preferences
     @State private var totals: [(currency: String, amount: Double)] = []
 
     var body: some View {
-        let progress = Progress(owned: store.totalOwned, total: catalog.totalCards)
+        let counted = preferences.countedLanguages(in: catalog.languages)
+        let series = catalog.series.filter { counted.contains($0.language) }
+        let items = store.items.filter { counted.contains(CatalogLanguage.code($0.key)) }
+        let progress = Progress(owned: items.count, total: series.reduce(0) { $0 + $1.cardCount })
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            HStack(spacing: 8) {
                 Text("Collected").font(.system(size: 13, weight: .semibold)).textCase(.uppercase).foregroundStyle(Nucleus.secondaryText)
                 Spacer()
-                ProgressLabel(progress: progress)
+                CountedLanguagesMenu()
             }
+            ProgressLabel(progress: progress)
             ProgressBar(progress: progress, height: 8)
             HStack(spacing: 16) {
-                stat("\(store.totalCopies.formatted())", "copies")
-                stat("\(catalog.series.count)", "series")
-                stat("\(catalog.setCount)", "sets")
+                stat("\(items.values.reduce(0) { $0 + $1.quantity }.formatted())", "copies")
+                stat("\(series.count)", "series")
+                stat("\(series.reduce(0) { $0 + $1.setCount })", "sets")
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     ForEach(totals, id: \.currency) { t in
@@ -149,7 +154,7 @@ private struct StatsCard: View {
         }
         .padding(16)
         .nucleusGlass(cornerRadius: NucleusRadius.card)
-        .task(id: "\(store.items.count)-\(store.totalCopies)-\(prices.lastRefresh?.timeIntervalSince1970 ?? 0)-\(Money.shared.display)-\(prices.history.count)") { totals = await value() }
+        .task(id: "\(store.items.count)-\(store.totalCopies)-\(prices.lastRefresh?.timeIntervalSince1970 ?? 0)-\(Money.shared.display)-\(prices.history.count)-\(counted.sorted())") { totals = await value(items) }
     }
 
     private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
@@ -160,8 +165,7 @@ private struct StatsCard: View {
     }
 
     /// The whole collection in the display currency.
-    private func value() async -> [(currency: String, amount: Double)] {
-        let items = store.items
+    private func value(_ items: [String: CollectionItem]) async -> [(currency: String, amount: Double)] {
         let cards = await catalog.cards(Array(items.keys))
         var sum = 0.0, any = false
         for (id, item) in items {
@@ -177,6 +181,11 @@ struct SeriesTile: View {
     let series: Series
     let progress: Progress
 
+    private var years: String {
+        let first = Format.year(series.firstRelease), last = Format.year(series.lastRelease)
+        return first == last ? first : "\(first)–\(last)"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             // A fixed frame the art fills from its centre, so differently sized art never changes the tile.
@@ -185,7 +194,10 @@ struct SeriesTile: View {
                 .frame(height: 110)
                 .overlay {
                     CachedImage(url: series.artwork, contentMode: .fill) {
-                        Rectangle().fill(Nucleus.primaryGradient.opacity(0.3))
+                        ZStack {
+                            Rectangle().fill(Nucleus.primaryGradient.opacity(0.3))
+                            Image(systemName: "rectangle.stack.fill").font(.system(size: 30)).foregroundStyle(.white.opacity(0.45))
+                        }
                     }
                 }
                 .clipped()
@@ -199,7 +211,10 @@ struct SeriesTile: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Nucleus.primaryText)
                     .lineLimit(1)
-                Text("\(series.setCount) sets · \(Format.year(series.firstRelease))–\(Format.year(series.lastRelease))")
+                HStack(spacing: 0) {
+                    Text("\(series.setCount) sets")
+                    Text(verbatim: " · \(years)")
+                }
                     .font(.system(size: 11))
                     .foregroundStyle(Nucleus.secondaryText)
                     .lineLimit(1)

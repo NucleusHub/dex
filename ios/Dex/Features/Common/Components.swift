@@ -269,3 +269,89 @@ struct DexPage<Content: View, Actions: View>: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 }
+
+/// A row's dropdown whose value stays on one line; the system menu picker wraps long values.
+struct MenuPicker<Value: Hashable, Options: View>: View {
+    let title: LocalizedStringKey
+    @Binding var selection: Value
+    let label: Text
+    /// Long values (set names) truncate at this width; short ones size to fit.
+    var maxWidth: CGFloat?
+    let options: Options
+
+    init(_ title: LocalizedStringKey, selection: Binding<Value>, label: Text, maxWidth: CGFloat? = nil, @ViewBuilder options: () -> Options) {
+        self.title = title
+        self._selection = selection
+        self.label = label
+        self.maxWidth = maxWidth
+        self.options = options()
+    }
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: $selection) { options }.pickerStyle(.inline).labelsHidden()
+        } label: {
+            HStack(spacing: 5) {
+                label.lineLimit(1).truncationMode(.tail)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
+            }
+            .font(.system(size: 16))
+            .foregroundStyle(.tint)
+            .frame(maxWidth: maxWidth, alignment: .trailing)
+            .fixedSize(horizontal: maxWidth == nil, vertical: false)
+        }
+        .layoutPriority(1)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(label)
+    }
+}
+
+/// The catalog's English energy types ("Fire") in the app's language.
+enum EnergyName {
+    static func of(_ raw: String) -> String { String(localized: String.LocalizationValue(raw)) }
+}
+
+/// Checkboxes for which catalog languages the collected totals count; hidden while the catalog is English only.
+struct CountedLanguagesMenu: View {
+    @Environment(CatalogStore.self) private var catalog
+    @Environment(Preferences.self) private var preferences
+
+    static func name(_ lang: String) -> String {
+        lang == "en" ? "English" : CatalogLanguage(rawValue: lang)?.native ?? lang
+    }
+
+    var body: some View {
+        let langs = catalog.languages
+        if langs.count > 1 {
+            let counted = preferences.countedLanguages(in: langs)
+            Menu {
+                Section("Count in totals") {
+                    ForEach(langs, id: \.self) { lang in
+                        Toggle(isOn: Binding(
+                            get: { counted.contains(lang) },
+                            set: { on in
+                                var next = counted
+                                // At least one language stays counted.
+                                if on { next.insert(lang) } else if next.count > 1 { next.remove(lang) }
+                                preferences.statsLanguages = langs.filter(next.contains)
+                            }
+                        )) { Text(verbatim: Self.name(lang)) }
+                    }
+                }
+                .menuActionDismissBehavior(.disabled)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    Group {
+                        if counted.count == 1, let only = counted.first { Text(verbatim: Self.name(only)) } else { Text("\(counted.count) languages") }
+                    }
+                    .lineLimit(1)
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.tint)
+                .fixedSize()
+            }
+            .accessibilityLabel("Languages counted in totals")
+        }
+    }
+}

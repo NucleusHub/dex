@@ -53,7 +53,7 @@ struct ProfileView: View {
                 }
 
                 NucleusSection(footer: Text("Scan the QR code on a Nucleus sign-in page, then approve it here.")) {
-                    Button { scanning = true } label: {
+                    SwipeSafeButton { scanning = true } label: {
                         NucleusRow("Sign in on another device", icon: IconTile("qrcode", tint: .violet)) { Chevron() }
                     }
                     .buttonStyle(NucleusRowButtonStyle())
@@ -67,7 +67,7 @@ struct ProfileView: View {
                     }
                     link("Manage your account", icon: "person.crop.circle.fill", tint: .indigo, url: NucleusID.manageAccountURL())
                     link("Connected apps", icon: "app.connected.to.app.below.fill", tint: .teal, url: NucleusID.manageAccountURL(tab: "apps"))
-                    Button { openURL(NucleusID.deleteAccountURL) } label: {
+                    SwipeSafeButton { openURL(NucleusID.deleteAccountURL) } label: {
                         NucleusRow("Delete Nucleus ID account", titleColor: Nucleus.danger) { Image(systemName: "arrow.up.right").foregroundStyle(Nucleus.secondaryText) }
                     }
                     .buttonStyle(NucleusRowButtonStyle())
@@ -108,7 +108,7 @@ struct ProfileView: View {
     }
 
     private func link(_ title: LocalizedStringKey, icon: String, tint: NucleusTint, url: URL) -> some View {
-        Button { openURL(url) } label: {
+        SwipeSafeButton { openURL(url) } label: {
             NucleusRow(title, icon: IconTile(icon, tint: tint)) {
                 Image(systemName: "arrow.up.right").foregroundStyle(Nucleus.secondaryText)
             }

@@ -59,6 +59,21 @@ final class LiveUpstreamTests: XCTestCase {
         XCTAssertEqual(Set(got.keys), ["me6-1", "me6-50", "me55-1"])
     }
 
+    /// pokemontcg.io has no MEP promos at all; TCGdex's English copy fills them in, prices included.
+    func testMEPPromosFromTCGdex() async throws {
+        let (set, cards) = try await TCGdex.set(code: "en", "mep", series: ["mega evolution": (id: "mega-evolution", name: "Mega Evolution")])
+        XCTAssertEqual(set.setId, "en:mep")
+        XCTAssertEqual(set.seriesId, "mega-evolution")
+        let kyogre = try XCTUnwrap(cards.first { $0.cardId == "en:mep-117" })
+        XCTAssertEqual(kyogre.name, "Kyogre")
+        XCTAssertEqual(kyogre.language, "en")
+        // The newest promos have no price anywhere yet; older ones do.
+        let prices = try await TCGdex.prices("en:mep-110")
+        XCTAssertNotNil(prices.flatMap(PriceMath.headline))
+        let (_, pocket) = try await TCGdex.set(code: "en", "A1")
+        XCTAssertTrue(pocket.isEmpty, "TCG Pocket sets stay out")
+    }
+
     func testTCGdexJapanese() async throws {
         let briefs = try await TCGdex.sets(.ja)
         XCTAssertTrue(briefs.contains { $0.id == "M2" })
@@ -70,5 +85,36 @@ final class LiveUpstreamTests: XCTestCase {
         let full = try await TCGdex.card(cards[0].cardId, base: cards[0])
         XCTAssertTrue(full.enriched)
         print("M2 first card:", full.name, full.rarity, full.marketValue as Any)
+    }
+}
+
+/// Runs a real catalog update on a copy of a phone's catalog folder: TEST_RUNNER_DEX_PHONE_CATALOG=/path/to/catalog.
+@MainActor
+final class PhoneCatalogTests: XCTestCase {
+    func testUpdateAddsTCGdexEnglishSetsAndAliases() async throws {
+        let path = ProcessInfo.processInfo.environment["DEX_PHONE_CATALOG"]
+        try XCTSkipIf(path == nil, "set TEST_RUNNER_DEX_PHONE_CATALOG")
+        let source = URL(fileURLWithPath: path!)
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.copyItem(at: source, to: root)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let catalog = CatalogStore(root: root)
+        await catalog.load()
+        let before = catalog.summaries.count
+        func ids(_ q: String) -> [String] { catalog.search(.init(query: q), owned: { _ in false }).results.map(\.cardId) }
+        XCTAssertTrue(ids("riolu").contains("ja:S12a-201"), "aliases fill in on load")
+
+        let started = Date()
+        await catalog.download(api: nil, languages: catalog.languages.compactMap(CatalogLanguage.init(rawValue:)))
+        let added = catalog.setsByID.values.filter { $0.setId.hasPrefix(TCGdex.englishPrefix) }.sorted { $0.setId < $1.setId }
+        print("phone update: \(before) -> \(catalog.summaries.count) cards in \(Int(Date().timeIntervalSince(started)))s, status \(catalog.status)")
+        print("added:", added.map { "\($0.setId) (\($0.name), \($0.total), series \($0.seriesName))" }.joined(separator: "; "))
+        XCTAssertGreaterThan(catalog.summaries.count, before, "nothing the phone had is lost")
+        XCTAssertNotNil(catalog.summary("en:mep-117"))
+        XCTAssertTrue(ids("kyogre").contains("en:mep-117"))
+        XCTAssertTrue(ids("mep 117").contains("en:mep-117"))
+        XCTAssertTrue(ids("riolu").contains("ja:S12a-201"))
+        XCTAssertFalse(added.contains { TCGdex.isPocket(CatalogLanguage.bare($0.setId)) })
+        XCTAssertNil(catalog.set("en:base1"), "a set we already have under another name isn't added twice")
     }
 }

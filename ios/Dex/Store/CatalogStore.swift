@@ -31,6 +31,7 @@ final class CatalogStore {
     var upstreamOnlyCount: Int { setsByID.values.filter { $0.source == .pokemontcgio }.count }
 
     @ObservationIgnored private var summaryByID: [String: CardSummary] = [:]
+    @ObservationIgnored private var scanIndex: ScanIndex?
     @ObservationIgnored private var cardCache: [String: [Card]] = [:]
     @ObservationIgnored private var cacheOrder: [String] = []
     @ObservationIgnored private let root: URL
@@ -58,6 +59,20 @@ final class CatalogStore {
     }
 
     func sets(in seriesId: String) -> [CardSet] { setsBySeries[seriesId] ?? [] }
+
+    struct ScanIndex {
+        var byNumber: [String: [CardSummary]]
+        var byName: [String: [CardSummary]]
+    }
+
+    /// Cards by collector number and by name, so the scanner doesn't walk the whole catalog for every frame.
+    var scanLookup: ScanIndex {
+        if let scanIndex { return scanIndex }
+        let built = ScanIndex(byNumber: Dictionary(grouping: summaries) { Self.trimNumber($0.number) },
+                              byName: Dictionary(grouping: summaries.filter { !$0.searchName.isEmpty }, by: \.searchName))
+        scanIndex = built
+        return built
+    }
     func set(_ setId: String) -> CardSet? { setsByID[setId] }
     func seriesInfo(_ seriesId: String) -> Series? { series.first { $0.seriesId == seriesId } }
     func summary(_ cardId: String) -> CardSummary? { summaryByID[cardId] }
@@ -97,11 +112,17 @@ final class CatalogStore {
     }
 
     private func apply(_ s: Snapshot) {
+        var s = s
+        // Indexes saved before international names carried English aliases.
+        for i in s.summaries.indices where s.summaries[i].language != "en" {
+            s.summaries[i].searchName = CardSummary.searchName(s.summaries[i].name)
+        }
         series = s.series.sorted { ($0.lastRelease ?? "") > ($1.lastRelease ?? "") }
         setsByID = Dictionary(s.sets.map { ($0.setId, $0) }, uniquingKeysWith: { a, _ in a })
         setsBySeries = Dictionary(grouping: s.sets, by: \.seriesId).mapValues { $0.sorted { ($0.releaseDate ?? "") > ($1.releaseDate ?? "") } }
         summaries = s.summaries
         summaryByID = Dictionary(s.summaries.map { ($0.cardId, $0) }, uniquingKeysWith: { a, _ in a })
+        scanIndex = nil
         updatedAt = s.updatedAt
         cardCache = [:]
         cacheOrder = []
@@ -152,6 +173,7 @@ final class CatalogStore {
             for c in group { summaryByID[c.cardId] = CardSummary(c) }
         }
         summaries = summaries.map { summaryByID[$0.cardId] ?? $0 }
+        scanIndex = nil
         try? await Self.write(summaries, to: root.appending(path: "index.json"))
     }
 
@@ -278,6 +300,7 @@ final class CatalogStore {
         case server(CardSet)
         case upstream(CardSet)
         case tcgdex(CatalogLanguage, String)
+        case tcgdexEnglish(String)
     }
 
     /// Brings the copy up to date. Sets already complete locally are skipped unless `force`; each set is written as
@@ -341,7 +364,28 @@ final class CatalogStore {
             if api == nil || !serverOK { problems.append(String(localized: "Couldn't reach pokemontcg.io.")) }
         }
 
-        // 3. Other languages from TCGdex; a set's details come with its cards.
+        // 3. English sets neither the server nor pokemontcg.io has (MEP promos, trainer kits…), from TCGdex. One that's
+        // only named differently shares its id or name with a set we have, so it's skipped.
+        let englishSets = sets.values.filter { $0.language == "en" && TCGdex.ref($0.setId) == nil }
+        let englishNames = Set(englishSets.map { Normalize.name($0.name) })
+        let englishIDs = Set(englishSets.map(\.setId))
+        let englishSeries = Dictionary(englishSets.map { (Normalize.name($0.seriesName), (id: $0.seriesId, name: $0.seriesName)) },
+                                       uniquingKeysWith: { a, _ in a })
+        do {
+            for brief in try await TCGdex.sets(code: "en")
+            where !TCGdex.isPocket(brief.id) && !englishIDs.contains(brief.id) && !englishNames.contains(Normalize.name(brief.name)) {
+                let id = TCGdex.englishPrefix + brief.id
+                if let known = setsByID[id], !force, counts[id] == known.total, counts[id] ?? 0 > 0 {
+                    sets[id] = known
+                } else {
+                    jobs.append(.tcgdexEnglish(brief.id))
+                }
+            }
+        } catch {
+            for set in setsByID.values where set.setId.hasPrefix(TCGdex.englishPrefix) { sets[set.setId] = set }
+        }
+
+        // 4. Other languages from TCGdex; a set's details come with its cards.
         for lang in languages {
             do {
                 for brief in try await TCGdex.sets(lang) {
@@ -374,6 +418,7 @@ final class CatalogStore {
                         case .server(let s): (set, cards) = (s, try await api!.get(SetDetail.self, "sets/\(Self.path(s.setId))").cards)
                         case .upstream(let s): (set, cards) = (s, try await PokemonTCG.cards(in: s))
                         case .tcgdex(let lang, let id): (set, cards) = try await TCGdex.set(lang, id)
+                        case .tcgdexEnglish(let id): (set, cards) = try await TCGdex.set(code: "en", id, series: englishSeries)
                         }
                         try await Self.write(cards, to: self.cardsURL(set.setId))
                         return (set, cards)
@@ -509,5 +554,5 @@ final class CatalogStore {
 }
 
 extension Card {
-    var source: CatalogSource { CatalogLanguage.of(cardId) != nil ? .tcgdex : .server }
+    var source: CatalogSource { TCGdex.ref(cardId) != nil ? .tcgdex : .server }
 }

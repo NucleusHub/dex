@@ -19,9 +19,9 @@ Debug launch arguments (Scheme → Run → Arguments): `-sampleData -skipWelcome
 | What | Source | Notes |
 |---|---|---|
 | Collection, binders, settings | On the device, synced with `/api/dex` | Pending changes and tombstones go up when the server is reachable; if both sides changed, the later edit wins; the first sync never deletes on the server. |
-| English catalog | The Dex server, plus pokemontcg.io for sets the server doesn't have yet | Without an account, everything comes from pokemontcg.io. Updates fetch only changed sets. |
-| Japanese, Korean, Chinese, Thai, Indonesian | The server when an admin enabled the language, otherwise TCGdex (Settings → Card catalog) | Card ids are prefixed (`ja:M2-013`). Cards from sets the server has sync; the rest stay on the device. |
-| Prices and charts | pokemontcg.io (EN) and TCGdex (others), straight from the phone | One point per day in `prices.json`. The first point is seeded from Cardmarket's 30/7/1-day averages and drawn dashed. |
+| English catalog | The Dex server, plus pokemontcg.io for sets the server doesn't have yet, plus TCGdex for sets pokemontcg.io lacks (MEP promos, trainer kits, McDonald's…) | Without an account, everything comes from pokemontcg.io and TCGdex. TCGdex-only sets are prefixed `en:` and stay on the device; TCG Pocket sets are left out. Updates fetch only changed sets. |
+| Japanese, Korean, Chinese, Thai, Indonesian | The server when an admin enabled the language, otherwise TCGdex (Settings → Card catalog) | Card ids are prefixed (`ja:M2-013`). Cards from sets the server has sync; the rest stay on the device. Names also search in English through `SpeciesNames.json` (`design/species.py`, from PokeAPI). |
+| Prices and charts | pokemontcg.io (EN) and TCGdex (others, `en:` sets, and English sets pokemontcg.io has no price for), straight from the phone | One point per day in `prices.json`. The first point is seeded from Cardmarket's 30/7/1-day averages and drawn dashed. |
 | Card pictures | Cached on disk as you view them | Settings can save the whole collection's pictures ahead of time. |
 
 The refresh schedule is set in Settings → Prices: on every open (the default, throttled to once per 10 minutes), or every 1, 6, 12 or 24 hours. Intervals also run as a `BGAppRefreshTask` (`com.nucleushome.dex.prices`) when iOS allows it.
@@ -41,7 +41,10 @@ The scanner (the middle button in the bottom bar) uses VisionKit live text, or V
 ```sh
 xcodebuild test -scheme Dex -destination 'platform=iOS Simulator,name=iPhone 15 Pro'
 TEST_RUNNER_DEX_LIVE=1 xcodebuild test …   # also hits pokemontcg.io and TCGdex
+TEST_RUNNER_DEX_PHONE_CATALOG=/path/to/catalog xcodebuild test … -only-testing:DexTests/PhoneCatalogTests   # a real update on a copy of a phone's catalog folder
 ```
+
+`DexUITests` checks that pages only scroll vertically, that a swipe right goes back without opening the row under the finger, and that binder pages still turn. `ScreenshotTests` saves every screen, in English and Czech, to `TEST_RUNNER_SHOT_DIR` if set. Only-unit run: `-only-testing:DexTests`.
 
 ## Server setup this app needs
 

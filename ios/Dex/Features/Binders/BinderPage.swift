@@ -68,6 +68,16 @@ struct BinderPage: View {
                 .disabled(page == 0).opacity(page == 0 ? 0.4 : 1).accessibilityLabel("Previous page")
             Spacer()
             Text("Page \(page + 1) of \(binder.pages)").font(.system(size: 14, weight: .semibold).monospacedDigit()).foregroundStyle(Nucleus.secondaryText)
+                // The menu hangs off the label's side so the label itself stays centred.
+                .overlay(alignment: .trailing) { pagesMenu(binder).offset(x: 38) }
+            Spacer()
+            GlassCircleButton("chevron.right") { page = min(binder.pages - 1, page + 1) }
+                .disabled(page >= binder.pages - 1).opacity(page >= binder.pages - 1 ? 0.4 : 1).accessibilityLabel("Next page")
+        }
+    }
+
+    @ViewBuilder
+    private func pagesMenu(_ binder: Binder) -> some View {
             if binder.canEditBinder {
                 Menu {
                     Button { store.updateBinder(binderID) { $0.pageCount = $0.pages + 1 }; page = binder.pages } label: { Label("Add a page", systemImage: "plus") }
@@ -79,10 +89,6 @@ struct BinderPage: View {
                 }
                 .accessibilityLabel("Pages")
             }
-            Spacer()
-            GlassCircleButton("chevron.right") { page = min(binder.pages - 1, page + 1) }
-                .disabled(page >= binder.pages - 1).opacity(page >= binder.pages - 1 ? 0.4 : 1).accessibilityLabel("Next page")
-        }
     }
 
     private func lastPageEmpty(_ binder: Binder) -> Bool {

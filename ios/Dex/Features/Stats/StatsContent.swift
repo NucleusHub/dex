@@ -8,7 +8,10 @@ struct StatsContent: View {
     @Environment(CatalogStore.self) private var catalog
     @Environment(PriceStore.self) private var prices
     @Environment(Navigator.self) private var navigator
+    @Environment(Preferences.self) private var preferences
     @State private var model: StatsModel?
+
+    private var counted: Set<String> { preferences.countedLanguages(in: catalog.languages) }
 
     var body: some View {
         Group {
@@ -30,8 +33,8 @@ struct StatsContent: View {
                 SwiftUI.ProgressView().frame(maxWidth: .infinity).padding(.top, 60)
             }
         }
-        .task(id: "\(store.items.count)-\(store.totalCopies)-\(prices.lastRefresh?.timeIntervalSince1970 ?? 0)-\(store.settings.preferredPriceSource.rawValue)-\(Money.shared.display)") {
-            model = await StatsModel.build(store: store, catalog: catalog, prices: prices)
+        .task(id: "\(store.items.count)-\(store.totalCopies)-\(prices.lastRefresh?.timeIntervalSince1970 ?? 0)-\(store.settings.preferredPriceSource.rawValue)-\(Money.shared.display)-\(counted.sorted())") {
+            model = await StatsModel.build(store: store, catalog: catalog, prices: prices, languages: counted)
         }
     }
 
@@ -39,7 +42,11 @@ struct StatsContent: View {
 
     private func valueCard(_ m: StatsModel) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Collection value").font(.system(size: 13, weight: .semibold)).textCase(.uppercase).foregroundStyle(Nucleus.secondaryText)
+            HStack(spacing: 8) {
+                Text("Collection value").font(.system(size: 13, weight: .semibold)).textCase(.uppercase).foregroundStyle(Nucleus.secondaryText)
+                Spacer()
+                CountedLanguagesMenu()
+            }
             ForEach(m.totals, id: \.currency) { t in
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: Format.money(t.value, t.currency)).font(.system(size: 30, weight: .bold).monospacedDigit()).foregroundStyle(Nucleus.primaryText)
@@ -63,8 +70,8 @@ struct StatsContent: View {
             }
             Divider().overlay(Nucleus.separator)
             HStack(spacing: 18) {
-                stat("\(store.totalOwned.formatted())", "cards")
-                stat("\(store.totalCopies.formatted())", "copies")
+                stat("\(m.cardCount.formatted())", "cards")
+                stat("\(m.copies.formatted())", "copies")
                 stat("\(m.completeSets)", "sets complete")
                 stat("\(m.favorites)", "favorites")
             }
@@ -102,7 +109,7 @@ struct StatsContent: View {
         card("Almost there", footer: "The sets you're closest to completing.") {
             VStack(spacing: 12) {
                 ForEach(m.almostThere, id: \.set.setId) { row in
-                    Button { navigator.open(.set(row.set.setId)) } label: {
+                    SwipeSafeButton { navigator.open(.set(row.set.setId)) } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text(verbatim: row.set.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Nucleus.primaryText).lineLimit(1)
@@ -123,7 +130,7 @@ struct StatsContent: View {
         card("Movers this week") {
             VStack(spacing: 10) {
                 ForEach(m.movers, id: \.card.cardId) { row in
-                    Button { navigator.present(.card(CardRequest(cardId: row.card.cardId, siblings: m.movers.map(\.card.cardId)))) } label: {
+                    SwipeSafeButton { navigator.present(.card(CardRequest(cardId: row.card.cardId, siblings: m.movers.map(\.card.cardId)))) } label: {
                         cardRow(row.card) { ChangeBadge(change: row.change) }
                     }
                     .buttonStyle(.plain)
@@ -136,7 +143,7 @@ struct StatsContent: View {
         card("Most valuable") {
             VStack(spacing: 10) {
                 ForEach(m.topCards, id: \.card.cardId) { row in
-                    Button { navigator.present(.card(CardRequest(cardId: row.card.cardId, siblings: m.topCards.map(\.card.cardId)))) } label: {
+                    SwipeSafeButton { navigator.present(.card(CardRequest(cardId: row.card.cardId, siblings: m.topCards.map(\.card.cardId)))) } label: {
                         cardRow(row.card) {
                             Text(verbatim: Format.money(row.value)).font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(Nucleus.primaryText)
                         }
@@ -163,17 +170,26 @@ struct StatsContent: View {
     }
 
     private func breakdown(title: LocalizedStringKey, rows: [(label: String, count: Int)]) -> some View {
-        card(title) {
-            Chart(rows, id: \.label) { r in
-                BarMark(x: .value("Cards", r.count), y: .value("Rarity", r.label))
-                    .foregroundStyle(Nucleus.primaryGradient)
-                    .cornerRadius(4)
-                    .annotation(position: .trailing) {
-                        Text(verbatim: "\(r.count)").font(.system(size: 11, weight: .semibold).monospacedDigit()).foregroundStyle(Nucleus.secondaryText)
+        let most = max(1, rows.map(\.count).max() ?? 1)
+        return card(title) {
+            VStack(spacing: 12) {
+                ForEach(rows, id: \.label) { r in
+                    VStack(spacing: 5) {
+                        HStack {
+                            Text(verbatim: r.label).font(.system(size: 14)).foregroundStyle(Nucleus.primaryText).lineLimit(1)
+                            Spacer()
+                            Text(verbatim: "\(r.count)").font(.system(size: 14, weight: .semibold).monospacedDigit()).foregroundStyle(Nucleus.secondaryText)
+                        }
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Nucleus.well)
+                                Capsule().fill(Nucleus.primaryGradient).frame(width: max(6, g.size.width * CGFloat(r.count) / CGFloat(most)))
+                            }
+                        }
+                        .frame(height: 6)
                     }
+                }
             }
-            .chartXAxis(.hidden)
-            .frame(height: CGFloat(max(1, rows.count)) * 30)
         }
     }
 
@@ -190,7 +206,7 @@ struct StatsContent: View {
                     ForEach(m.byType.prefix(7), id: \.label) { r in
                         HStack(spacing: 8) {
                             Circle().fill(EnergyColor.of(r.label)).frame(width: 9, height: 9)
-                            Text(verbatim: r.label).font(.system(size: 13)).foregroundStyle(Nucleus.primaryText)
+                            Text(verbatim: EnergyName.of(r.label)).font(.system(size: 13)).foregroundStyle(Nucleus.primaryText).lineLimit(1)
                             Spacer()
                             Text(verbatim: "\(r.count)").font(.system(size: 13, weight: .semibold).monospacedDigit()).foregroundStyle(Nucleus.secondaryText)
                         }
@@ -271,6 +287,8 @@ struct StatsModel {
 
     var totals: [Total] = []
     var valueSeries: [ValuePoint] = []
+    var cardCount = 0
+    var copies = 0
     var completeSets = 0
     var favorites = 0
     var almostThere: [(set: CardSet, progress: Progress)] = []
@@ -281,10 +299,12 @@ struct StatsModel {
     var addedByMonth: [(month: Date, count: Int)] = []
 
     @MainActor
-    static func build(store: DexStore, catalog: CatalogStore, prices: PriceStore) async -> StatsModel {
+    static func build(store: DexStore, catalog: CatalogStore, prices: PriceStore, languages: Set<String>) async -> StatsModel {
         var m = StatsModel()
         let source = store.settings.preferredPriceSource
-        let items = store.items
+        let items = store.items.filter { languages.contains(CatalogLanguage.code($0.key)) }
+        m.cardCount = items.count
+        m.copies = items.values.reduce(0) { $0 + $1.quantity }
         let cards = await catalog.cards(Array(items.keys))
 
         // Everything in the display currency, so it adds up.
@@ -327,7 +347,7 @@ struct StatsModel {
         // Completion.
         var nearly: [(CardSet, Progress)] = []
         for (setId, owned) in store.ownedBySet {
-            guard let set = catalog.set(setId), set.total > 0 else { continue }
+            guard let set = catalog.set(setId), set.total > 0, languages.contains(set.language) else { continue }
             let p = Progress(owned: owned, total: set.total)
             if p.complete { m.completeSets += 1 } else if p.pct >= 30 { nearly.append((set, p)) }
         }

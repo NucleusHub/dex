@@ -201,14 +201,39 @@ enum CatalogLanguage: String, CaseIterable, Codable, Identifiable {
         return CatalogLanguage(rawValue: String(id[..<colon]))
     }
 
+    /// "en" for English cards, `en:` ones included, otherwise the prefix.
+    static func code(_ id: String) -> String { of(id)?.rawValue ?? "en" }
+
     static func bare(_ id: String) -> String {
-        guard let colon = id.firstIndex(of: ":"), CatalogLanguage.of(id) != nil else { return id }
+        guard let colon = id.firstIndex(of: ":"), CatalogLanguage.of(id) != nil || id.hasPrefix(TCGdex.englishPrefix) else { return id }
         return String(id[id.index(after: colon)...])
     }
 }
 
 enum TCGdex {
     static let base = URL(string: "https://api.tcgdex.net/v2")!
+
+    /// English sets pokemontcg.io doesn't have (MEP promos, trainer kits…) come from TCGdex under this prefix.
+    static let englishPrefix = "en:"
+
+    /// TCGdex's language and id for one of its cards or sets; nil for pokemontcg.io and server ids.
+    static func ref(_ id: String) -> (language: String, id: String)? {
+        if let lang = CatalogLanguage.of(id) { return (lang.rawValue, CatalogLanguage.bare(id)) }
+        if id.hasPrefix(englishPrefix) { return ("en", String(id.dropFirst(englishPrefix.count))) }
+        return nil
+    }
+
+    /// Ids like Japanese "SM1+" need escaping: a bare "+" in a path reads as a space and the set is never found.
+    static func url(_ parts: String...) -> URL {
+        let allowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "+/"))
+        let path = parts.map { $0.addingPercentEncoding(withAllowedCharacters: allowed) ?? $0 }.joined(separator: "/")
+        return URL(string: "\(base.absoluteString)/\(path)")!
+    }
+
+    /// TCG Pocket, the digital game: TCGdex lists its sets with the paper ones.
+    static func isPocket(_ setId: String) -> Bool {
+        setId == "P-A" || setId.range(of: #"^[AB]\d"#, options: .regularExpression) != nil
+    }
 
     struct SetBrief: Decodable {
         struct Count: Decodable { var total: Int?; var official: Int? }
@@ -245,20 +270,29 @@ enum TCGdex {
         var pricing: JSONValue?
     }
 
-    static func sets(_ lang: CatalogLanguage) async throws -> [SetBrief] {
-        try JSONDecoder().decode([SetBrief].self, from: try await Upstream.get(base.appending(path: "\(lang.rawValue)/sets")))
+    static func sets(_ lang: CatalogLanguage) async throws -> [SetBrief] { try await sets(code: lang.rawValue) }
+
+    static func sets(code: String) async throws -> [SetBrief] {
+        try JSONDecoder().decode([SetBrief].self, from: try await Upstream.get(base.appending(path: "\(code)/sets")))
     }
 
-    static func set(_ lang: CatalogLanguage, _ id: String) async throws -> (CardSet, [Card]) {
-        let d = try JSONDecoder().decode(SetDetail.self, from: try await Upstream.get(base.appending(path: "\(lang.rawValue)/sets/\(id)")))
-        let seriesName = d.serie?.name ?? ""
-        let set = CardSet(setId: lang.prefixed(d.id), name: d.name, seriesId: lang.prefixed(d.serie?.id ?? "other"), seriesName: seriesName,
+    static func set(_ lang: CatalogLanguage, _ id: String) async throws -> (CardSet, [Card]) { try await set(code: lang.rawValue, id) }
+
+    /// `series` puts an English set into the series Dex already has under that name, keyed by normalized name.
+    static func set(code: String, _ id: String, series: [String: (id: String, name: String)] = [:]) async throws -> (CardSet, [Card]) {
+        let d = try JSONDecoder().decode(SetDetail.self, from: try await Upstream.get(url(code, "sets", id)))
+        if d.serie?.id == "tcgp" { return (CardSet(setId: "\(code):\(d.id)", name: d.name, seriesId: "", seriesName: "", printedTotal: 0, total: 0), []) }
+        let prefixed = { (s: String) in "\(code):\(s)" }
+        let known = series[Normalize.name(d.serie?.name ?? "")]
+        let seriesName = known?.name ?? d.serie?.name ?? ""
+        let lang = CatalogLanguage(rawValue: code)
+        let set = CardSet(setId: prefixed(d.id), name: d.name, seriesId: known?.id ?? prefixed(d.serie?.id ?? "other"), seriesName: seriesName,
                           printedTotal: d.cardCount?.official ?? 0, total: d.cards?.count ?? d.cardCount?.total ?? 0, releaseDate: d.releaseDate,
                           ptcgoCode: d.id, symbolUrl: d.symbol.map { "\($0).png" }, logoUrl: d.logo.map { "\($0).png" },
-                          source: .tcgdex, language: lang.rawValue)
+                          source: .tcgdex, language: lang?.rawValue ?? "en")
         let cards = (d.cards ?? []).map { c in
-            Card(cardId: lang.prefixed(c.id), name: c.name ?? "", setId: set.setId, setName: set.name, seriesId: set.seriesId,
-                 seriesName: seriesName, number: c.localId ?? "", supertype: "", language: lang.rawValue,
+            Card(cardId: prefixed(c.id), name: c.name ?? "", setId: set.setId, setName: set.name, seriesId: set.seriesId,
+                 seriesName: seriesName, number: c.localId ?? "", supertype: "", language: lang?.rawValue ?? "en",
                  images: .init(small: c.image.map { "\($0)/low.webp" }, large: c.image.map { "\($0)/high.webp" }))
         }
         return (set, cards)
@@ -266,8 +300,8 @@ enum TCGdex {
 
     /// The full card: rarity, types, illustrator and Cardmarket prices, which the set listing leaves out.
     static func card(_ cardId: String, base card: Card) async throws -> Card {
-        guard let lang = CatalogLanguage.of(cardId) else { return card }
-        let d = try JSONDecoder().decode(CardDetail.self, from: try await Upstream.get(base.appending(path: "\(lang.rawValue)/cards/\(CatalogLanguage.bare(cardId))")))
+        guard let ref = ref(cardId) else { return card }
+        let d = try JSONDecoder().decode(CardDetail.self, from: try await Upstream.get(url(ref.language, "cards", ref.id)))
         var c = card
         c.rarity = d.rarity ?? c.rarity
         c.types = d.types ?? c.types
@@ -295,7 +329,7 @@ enum TCGdex {
         var targets: [String: String] = [:]
         for (setName, group) in Dictionary(grouping: cards, by: { Normalize.name($0.value.set) }) {
             guard let tcgdexSet = setByName[setName],
-                  let d = try? JSONDecoder().decode(SetDetail.self, from: try await Upstream.get(base.appending(path: "en/sets/\(tcgdexSet)"), retries: 3))
+                  let d = try? JSONDecoder().decode(SetDetail.self, from: try await Upstream.get(url("en", "sets", tcgdexSet), retries: 3))
             else { continue }
             let byNumber = Dictionary((d.cards ?? []).map { (CatalogStore.trimNumber($0.localId ?? ""), $0.id) }, uniquingKeysWith: { a, _ in a })
             for (id, info) in group { if let t = byNumber[CatalogStore.trimNumber(info.number)] { targets[id] = t } }
@@ -306,7 +340,7 @@ enum TCGdex {
             func next() {
                 guard let (id, target) = queue.next() else { return }
                 group.addTask {
-                    let d = try? JSONDecoder().decode(CardDetail.self, from: try await Upstream.get(base.appending(path: "en/cards/\(target)"), retries: 3))
+                    let d = try? JSONDecoder().decode(CardDetail.self, from: try await Upstream.get(url("en", "cards", target), retries: 3))
                     return (id, d?.pricing.map(pricesJSON))
                 }
             }
@@ -320,8 +354,8 @@ enum TCGdex {
     }
 
     static func prices(_ cardId: String) async throws -> JSONValue? {
-        guard let lang = CatalogLanguage.of(cardId) else { return nil }
-        let d = try JSONDecoder().decode(CardDetail.self, from: try await Upstream.get(base.appending(path: "\(lang.rawValue)/cards/\(CatalogLanguage.bare(cardId))")))
+        guard let ref = ref(cardId) else { return nil }
+        let d = try JSONDecoder().decode(CardDetail.self, from: try await Upstream.get(url(ref.language, "cards", ref.id)))
         return d.pricing.map(pricesJSON)
     }
 

@@ -31,7 +31,7 @@ struct SearchPage: View {
                         .padding(.bottom, 10)
                     LazyVGrid(columns: cardGrid(columns: preferences.density.columns), spacing: 14) {
                         ForEach(results) { s in
-                            Button {
+                            SwipeSafeButton {
                                 navigator.present(.card(CardRequest(cardId: s.cardId, siblings: results.map(\.cardId))))
                             } label: {
                                 CardTile(card: s, item: store.item(s.cardId), dimUnowned: false)
@@ -83,9 +83,9 @@ struct SearchPage: View {
                         Button("All rarities") { filter.rarity = nil }
                         ForEach(catalog.rarities, id: \.self) { r in Button(r) { filter.rarity = r } }
                     }
-                    menu(title: filter.type ?? String(localized: "All types"), active: filter.type != nil) {
+                    menu(title: filter.type.map(EnergyName.of) ?? String(localized: "All types"), active: filter.type != nil) {
                         Button("All types") { filter.type = nil }
-                        ForEach(catalog.types, id: \.self) { t in Button(t) { filter.type = t } }
+                        ForEach(catalog.types, id: \.self) { t in Button(EnergyName.of(t)) { filter.type = t } }
                     }
                     if filter.seriesId != nil || filter.rarity != nil || filter.type != nil {
                         Button("Clear filters") { filter.seriesId = nil; filter.rarity = nil; filter.type = nil }

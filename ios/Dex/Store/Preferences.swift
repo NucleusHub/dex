@@ -32,6 +32,17 @@ enum PriceRefresh: String, CaseIterable, Identifiable {
         case .daily: String(localized: "Once a day")
         }
     }
+
+    /// For the settings row, where the long titles don't fit.
+    var short: String {
+        switch self {
+        case .onOpen: String(localized: "On open")
+        case .hourly: String(localized: "Hourly")
+        case .sixHours: String(localized: "Every 6 h")
+        case .twelveHours: String(localized: "Every 12 h")
+        case .daily: String(localized: "Daily")
+        }
+    }
 }
 
 /// Device-local preferences (UserDefaults). None of these sync; Dex's own settings live in `DexSettings`.
@@ -45,9 +56,17 @@ final class Preferences {
     var hideCompleteSets: Bool { didSet { defaults.set(hideCompleteSets, forKey: "hideCompleteSets") } }
     var hasSeenWelcome: Bool { didSet { defaults.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
     /// Catalog languages beyond English, from TCGdex.
+    /// The counted languages that the catalog actually has; English when none of them is left.
+    func countedLanguages(in catalog: [String]) -> Set<String> {
+        let set = Set(statsLanguages).intersection(catalog)
+        return set.isEmpty ? ["en"] : set
+    }
+
     var catalogLanguages: [CatalogLanguage] { didSet { defaults.set(catalogLanguages.map(\.rawValue), forKey: "catalogLanguages") } }
     /// The language the Dex tab shows series in.
     var browseLanguage: String { didSet { defaults.set(browseLanguage, forKey: "browseLanguage") } }
+    /// Catalog languages the collected totals count; other languages' sets would swamp an English collection.
+    var statsLanguages: [String] { didSet { defaults.set(statsLanguages, forKey: "statsLanguages") } }
     var priceRefresh: PriceRefresh { didSet { defaults.set(priceRefresh.rawValue, forKey: "priceRefresh") } }
 
     init(defaults: UserDefaults = .standard) {
@@ -65,5 +84,6 @@ final class Preferences {
         catalogLanguages = (defaults.stringArray(forKey: "catalogLanguages") ?? []).compactMap(CatalogLanguage.init(rawValue:))
         browseLanguage = defaults.string(forKey: "browseLanguage") ?? "en"
         priceRefresh = PriceRefresh(rawValue: defaults.string(forKey: "priceRefresh") ?? "") ?? .onOpen
+        statsLanguages = defaults.stringArray(forKey: "statsLanguages") ?? ["en"]
     }
 }

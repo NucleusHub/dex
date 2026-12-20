@@ -36,7 +36,7 @@ struct SeriesPage: View {
             } else {
                 LazyVStack(spacing: 10) {
                     ForEach(Array(shown.enumerated()), id: \.element.id) { i, set in
-                        Button { navigator.open(.set(set.setId)) } label: { SetRow(set: set, progress: progress(set)) }
+                        SwipeSafeButton { navigator.open(.set(set.setId)) } label: { SetRow(set: set, progress: progress(set)) }
                             .buttonStyle(NucleusPressStyle(scale: 0.98))
                             .nucleusAppear(i)
                     }

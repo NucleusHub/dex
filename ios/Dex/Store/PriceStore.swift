@@ -131,8 +131,9 @@ final class PriceStore {
             return
         }
         let today = Self.dayFormatter.string(from: Date())
-        let english = ids.filter { CatalogLanguage.of($0) == nil }
-        let international = ids.filter { CatalogLanguage.of($0) != nil }
+        // Anything TCGdex lists is priced there, per card; the rest by set from pokemontcg.io.
+        let english = ids.filter { TCGdex.ref($0) == nil }
+        let international = ids.filter { TCGdex.ref($0) != nil }
         var fresh: [String: JSONValue] = [:]
         status = .refreshing(done: 0, total: ids.count)
 
@@ -195,7 +196,7 @@ final class PriceStore {
         checking.insert(id)
         defer { checking.remove(id) }
         let fresh: JSONValue?
-        if CatalogLanguage.of(id) != nil {
+        if TCGdex.ref(id) != nil {
             fresh = try? await TCGdex.prices(id)
         } else {
             let got = await PokemonTCG.prices([id]).prices[id]

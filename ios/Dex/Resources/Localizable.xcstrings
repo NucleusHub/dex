@@ -270,6 +270,58 @@
         }
       }
     },
+    "%lld languages" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jazyky"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jazyků"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jazyk"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jazyků"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld language"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld languages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld collected" : {
       "localizations" : {
         "cs" : {
@@ -343,6 +395,7 @@
       }
     },
     "%lld sets · %@–%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -1255,6 +1308,17 @@
         }
       }
     },
+    "Colorless" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezbarvá"
+          }
+        }
+      }
+    },
     "Complete" : {
       "localizations" : {
         "cs" : {
@@ -1477,6 +1541,16 @@
         }
       }
     },
+    "Count in totals" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Započítat do součtů"
+          }
+        }
+      }
+    },
     "Cover" : {
       "localizations" : {
         "cs" : {
@@ -1518,6 +1592,16 @@
         }
       }
     },
+    "Daily" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denně"
+          }
+        }
+      }
+    },
     "Dark" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1525,6 +1609,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tmavý"
+          }
+        }
+      }
+    },
+    "Darkness" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temnota"
           }
         }
       }
@@ -1720,6 +1815,17 @@
         }
       }
     },
+    "Dragon" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drak"
+          }
+        }
+      }
+    },
     "Edit binder" : {
       "localizations" : {
         "cs" : {
@@ -1746,6 +1852,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prázdná kapsa"
+          }
+        }
+      }
+    },
+    "Energy" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energie"
           }
         }
       }
@@ -1790,12 +1906,32 @@
         }
       }
     },
+    "Every 12 h" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každých 12 h"
+          }
+        }
+      }
+    },
     "Every 12 hours" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Každých 12 hodin"
+          }
+        }
+      }
+    },
+    "Every 6 h" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každých 6 h"
           }
         }
       }
@@ -1850,6 +1986,17 @@
         }
       }
     },
+    "Fairy" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Víla"
+          }
+        }
+      }
+    },
     "Favorite" : {
       "localizations" : {
         "cs" : {
@@ -1866,6 +2013,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jen oblíbené"
+          }
+        }
+      }
+    },
+    "Fighting" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boj"
           }
         }
       }
@@ -1900,6 +2058,17 @@
         }
       }
     },
+    "Fire" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oheň"
+          }
+        }
+      }
+    },
     "Fit the card in the frame. The number at the bottom matters most." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1927,6 +2096,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dobrý"
+          }
+        }
+      }
+    },
+    "Grass" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tráva"
           }
         }
       }
@@ -1967,6 +2147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skrýt kompletní sady"
+          }
+        }
+      }
+    },
+    "Hourly" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každou hodinu"
           }
         }
       }
@@ -2061,6 +2251,16 @@
         }
       }
     },
+    "Languages counted in totals" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyky započítané do součtů"
+          }
+        }
+      }
+    },
     "Large" : {
       "localizations" : {
         "cs" : {
@@ -2102,6 +2302,17 @@
         }
       }
     },
+    "Lightning" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elektřina"
+          }
+        }
+      }
+    },
     "Live scanning isn't available here" : {
       "localizations" : {
         "cs" : {
@@ -2128,6 +2339,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kartu označíte jako oblíbenou na její stránce."
+          }
+        }
+      }
+    },
+    "Metal" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kov"
           }
         }
       }
@@ -2493,6 +2715,16 @@
         }
       }
     },
+    "On open" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Při otevření"
+          }
+        }
+      }
+    },
     "Once a day" : {
       "localizations" : {
         "cs" : {
@@ -2683,6 +2915,16 @@
         }
       }
     },
+    "Preferred prices: whose price Dex shows when a card has both." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferované ceny: čí cenu Dex ukáže, když jsou u karty obě."
+          }
+        }
+      }
+    },
     "Previous page" : {
       "localizations" : {
         "cs" : {
@@ -2866,6 +3108,17 @@
         }
       }
     },
+    "Psychic" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psychika"
+          }
+        }
+      }
+    },
     "Purchase" : {
       "localizations" : {
         "cs" : {
@@ -2887,6 +3140,7 @@
       }
     },
     "Rarity" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -3718,6 +3972,16 @@
         }
       }
     },
+    "Trainer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenér"
+          }
+        }
+      }
+    },
     "Try another name or fewer filters." : {
       "localizations" : {
         "cs" : {
@@ -3818,12 +4082,13 @@
         }
       }
     },
-    "Values are never converted: euro prices stay in euros, dollar prices in dollars." : {
+    "Water" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hodnoty se nikdy nepřevádějí: eurové ceny zůstávají v eurech, dolarové v dolarech."
+            "value" : "Voda"
           }
         }
       }

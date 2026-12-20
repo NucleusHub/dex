@@ -18,7 +18,7 @@ struct SettingsView: View {
             account
 
             NucleusSection("Card catalog") {
-                Button { navigator.open(.catalog) } label: {
+                SwipeSafeButton { navigator.open(.catalog) } label: {
                     NucleusRow("Catalog on this device", subtitle: catalogLine, icon: IconTile("rectangle.stack.fill", tint: .violet)) { Chevron() }
                 }
                 .buttonStyle(NucleusRowButtonStyle())
@@ -26,18 +26,17 @@ struct SettingsView: View {
 
             NucleusSection("Prices", footer: Text(priceFooter)) {
                 NucleusRow("Check prices", icon: IconTile("chart.line.uptrend.xyaxis", tint: .violet)) {
-                    Picker("Check prices", selection: $preferences.priceRefresh) {
+                    MenuPicker("Check prices", selection: $preferences.priceRefresh, label: Text(verbatim: preferences.priceRefresh.short)) {
                         ForEach(PriceRefresh.allCases) { Text(verbatim: $0.title).tag($0) }
                     }
-                    .labelsHidden()
                 }
                 NucleusRow("Currency", icon: IconTile("dollarsign.circle.fill", tint: .teal)) {
-                    Picker("Currency", selection: Binding(get: { Money.shared.display }, set: { Money.shared.display = $0 })) {
+                    MenuPicker("Currency", selection: Binding(get: { Money.shared.display }, set: { Money.shared.display = $0 }),
+                               label: Text(verbatim: Money.shared.display)) {
                         ForEach(Money.currencies, id: \.self) { Text(verbatim: $0).tag($0) }
                     }
-                    .labelsHidden()
                 }
-                Button {
+                SwipeSafeButton {
                     Haptics.tap()
                     Task {
                         await prices.refresh(cards: Array(store.items.keys), catalog: catalog)
@@ -57,20 +56,20 @@ struct SettingsView: View {
             }
             .onChange(of: preferences.priceRefresh) { _, r in PriceStore.schedule(r) }
 
-            NucleusSection("Collection", footer: Text("Values are never converted: euro prices stay in euros, dollar prices in dollars.")) {
+            NucleusSection("Collection", footer: Text("Preferred prices: whose price Dex shows when a card has both.")) {
                 NucleusRow("Preferred prices", icon: IconTile("eurosign.circle.fill", tint: .emerald)) {
-                    Picker("Preferred prices", selection: setting(\.preferredPriceSource)) {
+                    MenuPicker("Preferred prices", selection: setting(\.preferredPriceSource),
+                               label: Text(verbatim: store.settings.preferredPriceSource == .tcgplayer ? "TCGplayer" : "Cardmarket")) {
                         Text(verbatim: "Cardmarket").tag(PriceSource.cardmarket)
                         Text(verbatim: "TCGplayer").tag(PriceSource.tcgplayer)
                     }
-                    .labelsHidden()
                 }
                 NucleusRow("New binders", icon: IconTile("book.closed.fill", tint: .orange)) {
-                    Picker("New binders", selection: setting(\.defaultBinderLayout)) {
+                    MenuPicker("New binders", selection: setting(\.defaultBinderLayout),
+                               label: Text(verbatim: store.settings.defaultBinderLayout == .twoByTwo ? "2 × 2" : "3 × 3")) {
                         Text(verbatim: "2 × 2").tag(BinderLayout.twoByTwo)
                         Text(verbatim: "3 × 3").tag(BinderLayout.threeByThree)
                     }
-                    .labelsHidden()
                 }
                 NucleusRow("Grey out missing cards", icon: IconTile("circle.lefthalf.filled", tint: .slate)) {
                     Toggle("Grey out missing cards", isOn: setting(\.showUnowned)).labelsHidden()
@@ -82,23 +81,21 @@ struct SettingsView: View {
 
             NucleusSection("Appearance") {
                 NucleusRow("Appearance", icon: IconTile("circle.lefthalf.filled", tint: .indigo)) {
-                    Picker("Appearance", selection: $preferences.appearance) {
+                    MenuPicker("Appearance", selection: $preferences.appearance, label: Text(preferences.appearance.title)) {
                         ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
                     }
-                    .labelsHidden()
                 }
                 NucleusAccentPicker("Accent")
                 NucleusRow("Card size", icon: IconTile("square.grid.3x3.fill", tint: .sky)) {
-                    Picker("Card size", selection: $preferences.density) {
+                    MenuPicker("Card size", selection: $preferences.density, label: preferences.density == .dense ? Text("Dense") : Text("Large")) {
                         Text("Large").tag(CardDensity.comfortable)
                         Text("Dense").tag(CardDensity.dense)
                     }
-                    .labelsHidden()
                 }
             }
 
             NucleusSection {
-                Button { openURL(NucleusID.privacyURL) } label: {
+                SwipeSafeButton { openURL(NucleusID.privacyURL) } label: {
                     NucleusRow("Privacy policy", icon: IconTile("hand.raised.fill", tint: .slate)) {
                         Image(systemName: "arrow.up.right").foregroundStyle(Nucleus.secondaryText)
                     }
@@ -118,23 +115,23 @@ struct SettingsView: View {
     private var account: some View {
         if let user = auth.user {
             NucleusSection("Nucleus ID", footer: Text(syncLine + (sync.deviceOnlyCount > 0 ? " " + String(localized: "\(sync.deviceOnlyCount) cards stay on this iPhone because your server's catalog doesn't have them yet.") : ""))) {
-                Button { navigator.open(.profile) } label: {
+                SwipeSafeButton { navigator.open(.profile) } label: {
                     NucleusRow(verbatim: user.name, subtitle: Text(verbatim: NucleusID.origin.host() ?? ""), icon: IconTile("person.crop.circle.fill", tint: .indigo)) { Chevron() }
                 }
                 .buttonStyle(NucleusRowButtonStyle())
-                Button { Task { await sync.syncNow() } } label: {
+                SwipeSafeButton { Task { await sync.syncNow() } } label: {
                     NucleusRow("Sync now", icon: IconTile("arrow.triangle.2.circlepath", tint: .violet)) {
                         if sync.status == .syncing { SwiftUI.ProgressView() }
                     }
                 }
                 .buttonStyle(NucleusRowButtonStyle())
                 .disabled(sync.status == .syncing)
-                Button { confirmSignOut = true } label: { NucleusRow("Sign out", titleColor: Nucleus.danger) }
+                SwipeSafeButton { confirmSignOut = true } label: { NucleusRow("Sign out", titleColor: Nucleus.danger) }
                     .buttonStyle(NucleusRowButtonStyle())
             }
         } else {
             NucleusSection("Nucleus ID", footer: Text("Your collection is kept on this iPhone. Sign in to sync it with your Nucleus server and your other devices.")) {
-                Button { navigator.present(.signIn(nil)) } label: {
+                SwipeSafeButton { navigator.present(.signIn(nil)) } label: {
                     NucleusRow("Connect to your server", icon: IconTile("server.rack", tint: .indigo)) { Chevron() }
                 }
                 .buttonStyle(NucleusRowButtonStyle())
@@ -195,7 +192,7 @@ struct CatalogSettingsView: View {
                     info("Series", "\(catalog.series.count)")
                     info("Sets", "\(catalog.setCount)")
                     info("Cards", catalog.totalCards.formatted())
-                    if let at = catalog.updatedAt { info("Updated", at.formatted(date: .abbreviated, time: .shortened)) }
+                    if let at = catalog.updatedAt { info("Updated", at.formatted(.dateTime.day().month(.abbreviated).hour().minute())) }
                     if catalog.upstreamOnlyCount > 0 { info("Sets newer than your server", "\(catalog.upstreamOnlyCount)") }
                     info("Space used", Format.bytes(catalogSize))
                 }
@@ -214,7 +211,7 @@ struct CatalogSettingsView: View {
             .disabled(catalog.isDownloading)
 
             NucleusSection(footer: statusFooter) {
-                Button { Task { await sync.refreshCatalog(force: false, ifStale: false); measure() } } label: {
+                SwipeSafeButton { Task { await sync.refreshCatalog(force: false, ifStale: false); measure() } } label: {
                     NucleusRow("Check for new cards", icon: IconTile("arrow.down.circle.fill", tint: .violet)) {
                         if case .downloading(let done, let total) = catalog.status {
                             Text(verbatim: total > 0 ? "\(done)/\(total)" : "…").monospacedDigit().foregroundStyle(Nucleus.secondaryText)
@@ -222,7 +219,7 @@ struct CatalogSettingsView: View {
                     }
                 }
                 .buttonStyle(NucleusRowButtonStyle())
-                Button { Task { await sync.refreshCatalog(force: true); measure() } } label: {
+                SwipeSafeButton { Task { await sync.refreshCatalog(force: true); measure() } } label: {
                     NucleusRow("Download everything again", subtitle: Text("Also refreshes prices"), icon: IconTile("arrow.clockwise.circle.fill", tint: .indigo))
                 }
                 .buttonStyle(NucleusRowButtonStyle())
@@ -231,14 +228,14 @@ struct CatalogSettingsView: View {
 
             NucleusSection("Card pictures", footer: Text("Pictures are saved as you look at them. Save your collection's ahead of time to see them offline too.")) {
                 info("Space used", Format.bytes(imageSize))
-                Button(action: prefetchOwned) {
+                SwipeSafeButton(action: prefetchOwned) {
                     NucleusRow("Save my collection's pictures", icon: IconTile("photo.stack.fill", tint: .teal)) {
                         if let p = prefetching { Text(verbatim: "\(p.done)/\(p.total)").monospacedDigit().foregroundStyle(Nucleus.secondaryText) }
                     }
                 }
                 .buttonStyle(NucleusRowButtonStyle())
                 .disabled(prefetching != nil)
-                Button { Task { await ImageCache.shared.clear(); measure() } } label: { NucleusRow("Clear saved pictures") }
+                SwipeSafeButton { Task { await ImageCache.shared.clear(); measure() } } label: { NucleusRow("Clear saved pictures") }
                     .buttonStyle(NucleusRowButtonStyle())
             }
 
@@ -272,7 +269,7 @@ struct CatalogSettingsView: View {
     }
 
     private func info(_ title: LocalizedStringKey, _ value: String) -> some View {
-        NucleusRow(title) { Text(verbatim: value).monospacedDigit().foregroundStyle(Nucleus.secondaryText) }
+        NucleusRow(title) { Text(verbatim: value).monospacedDigit().foregroundStyle(Nucleus.secondaryText).lineLimit(1).fixedSize() }
     }
 
     private func measure() {

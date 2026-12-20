@@ -30,7 +30,7 @@ struct CardMatcher {
         if let m = text.firstMatch(of: /([A-Za-z]{0,3}\d{1,3}[A-Za-z]?)\s*\/\s*[A-Za-z]{0,3}(\d{1,3})/) {
             r.number = CatalogStore.trimNumber(String(m.1))
             r.printedTotal = Int(m.2)
-        } else if let m = text.firstMatch(of: /\b(SWSH|SVP|SM|XY|BW|HGSS|DP|SV)\s?(\d{1,3})\b/) {
+        } else if let m = text.firstMatch(of: /\b(MEP|SWSH|SVP|SM|XY|BW|HGSS|DP|SV)\s?(?:EN\s?)?(\d{1,3})\b/) {
             // Black star promos print a code and number with no total.
             r.codes.append(String(m.1).lowercased())
             r.number = CatalogStore.trimNumber(String(m.2))
@@ -45,9 +45,11 @@ struct CardMatcher {
         return r
     }
 
-    func match(_ lines: [String]) -> [Match] {
+    /// `thorough` also tries partial and non-Latin names, which walks the whole catalog: for stills, not live frames.
+    func match(_ lines: [String], thorough: Bool = true) -> [Match] {
         let r = Self.read(lines)
-        let names = r.lines.map(Normalize.name).filter { $0.count >= 3 }
+        // Japanese, Korean and Chinese lines also count under the Pokémon's English name.
+        let names = r.lines.flatMap { line in [Normalize.name(line)] + SpeciesNames.english(in: line).map(Normalize.name) }.filter { $0.count >= 3 }
         var scored: [String: Match] = [:]
 
         func nameScore(_ s: CardSummary) -> Double {
@@ -59,8 +61,9 @@ struct CardMatcher {
             return 0
         }
 
+        let index = catalog.scanLookup
         if let number = r.number {
-            for s in catalog.summaries where CatalogStore.trimNumber(s.number) == number {
+            for s in index.byNumber[number] ?? [] {
                 let set = catalog.set(s.setId)
                 var score = 0.35
                 if let total = r.printedTotal {
@@ -73,7 +76,9 @@ struct CardMatcher {
             }
         }
         // No number read: fall back to the name, which can be many printings.
-        if scored.isEmpty, !names.isEmpty {
+        if scored.isEmpty, !names.isEmpty, !thorough {
+            for name in names { for s in index.byName[name] ?? [] { scored[s.cardId] = Match(card: s, score: 0.5) } }
+        } else if scored.isEmpty, !names.isEmpty {
             for s in catalog.summaries {
                 let n = nameScore(s)
                 if n >= 0.8 { scored[s.cardId] = Match(card: s, score: n * 0.5) }

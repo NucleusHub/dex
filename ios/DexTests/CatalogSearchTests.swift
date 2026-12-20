@@ -13,6 +13,8 @@ final class CatalogSearchTests: XCTestCase {
             CardSet(setId: "sv8pt5", name: "Prismatic Evolutions", seriesId: "scarlet-violet", seriesName: "Scarlet & Violet", printedTotal: 131, total: 180, releaseDate: "2025/01/17", ptcgoCode: "PRE"),
             CardSet(setId: "sv1", name: "Scarlet & Violet", seriesId: "scarlet-violet", seriesName: "Scarlet & Violet", printedTotal: 198, total: 258, releaseDate: "2023/03/31", ptcgoCode: "SVI"),
             CardSet(setId: "ja:M2", name: "インフェルノX", seriesId: "ja-m", seriesName: "M", printedTotal: 80, total: 116, releaseDate: "2025/09/26", source: .tcgdex, language: "ja"),
+            CardSet(setId: "ja:S12a", name: "VSTARユニバース", seriesId: "ja:S", seriesName: "S", printedTotal: 172, total: 258, releaseDate: "2022/12/02", ptcgoCode: "S12a", source: .tcgdex, language: "ja"),
+            CardSet(setId: "en:mep", name: "MEP Black Star Promos", seriesId: "mega-evolution", seriesName: "Mega Evolution", printedTotal: 0, total: 119, releaseDate: "2025/09/26", ptcgoCode: "mep", source: .tcgdex),
         ]
         let cards = [
             Card(cardId: "sv8pt5-124", name: "Umbreon ex", setId: "sv8pt5", setName: "Prismatic Evolutions", seriesId: "scarlet-violet", seriesName: "Scarlet & Violet", number: "124"),
@@ -20,6 +22,8 @@ final class CatalogSearchTests: XCTestCase {
             Card(cardId: "sv1-1", name: "Pineco", setId: "sv1", setName: "Scarlet & Violet", seriesId: "scarlet-violet", seriesName: "Scarlet & Violet", number: "1"),
             Card(cardId: "sv1-124", name: "Fidough", setId: "sv1", setName: "Scarlet & Violet", seriesId: "scarlet-violet", seriesName: "Scarlet & Violet", number: "124"),
             Card(cardId: "ja:M2-013", name: "メガリザードンXex", setId: "ja:M2", setName: "インフェルノX", seriesId: "ja-m", seriesName: "M", number: "013", language: "ja"),
+            Card(cardId: "ja:S12a-201", name: "リオル", setId: "ja:S12a", setName: "VSTARユニバース", seriesId: "ja:S", seriesName: "S", number: "201", language: "ja"),
+            Card(cardId: "en:mep-117", name: "Kyogre", setId: "en:mep", setName: "MEP Black Star Promos", seriesId: "mega-evolution", seriesName: "Mega Evolution", number: "117"),
         ]
         await catalog.install(series: [], sets: sets, cards: cards)
     }
@@ -56,6 +60,46 @@ final class CatalogSearchTests: XCTestCase {
     func testNameStillWorks() {
         XCTAssertEqual(ids("umbreon"), ["sv8pt5-124"])
         XCTAssertEqual(ids("リザードン"), ["ja:M2-013"])
+    }
+
+    func testInternationalCardsFoundByEnglishName() {
+        XCTAssertEqual(ids("riolu"), ["ja:S12a-201"])
+        XCTAssertEqual(ids("charizard"), ["ja:M2-013"])
+        XCTAssertEqual(ids("201/172"), ["ja:S12a-201"])
+    }
+
+    func testEnglishSetsFromTCGdex() {
+        XCTAssertEqual(ids("kyogre"), ["en:mep-117"])
+        XCTAssertEqual(ids("mep 117"), ["en:mep-117"])
+        XCTAssertFalse(catalog.isServerCard("en:mep-117"))
+        XCTAssertEqual(TCGdex.ref("en:mep-117")?.language, "en")
+        XCTAssertEqual(TCGdex.ref("en:mep-117")?.id, "mep-117")
+        XCTAssertNil(TCGdex.ref("sv1-1"))
+        XCTAssertTrue(TCGdex.isPocket("A1"))
+        XCTAssertTrue(TCGdex.isPocket("B2a"))
+        XCTAssertFalse(TCGdex.isPocket("base1"))
+        XCTAssertEqual(TCGdex.url("ja", "sets", "SM1+").absoluteString, "https://api.tcgdex.net/v2/ja/sets/SM1%2B")
+        XCTAssertEqual(TCGdex.url("en", "cards", "mep-117").absoluteString, "https://api.tcgdex.net/v2/en/cards/mep-117")
+    }
+
+    func testSpeciesNames() {
+        XCTAssertEqual(SpeciesNames.english(in: "リオル"), ["Riolu"])
+        XCTAssertEqual(SpeciesNames.english(in: "メガルカリオex"), ["Lucario"])
+        XCTAssertEqual(SpeciesNames.english(in: "ミュウツーGX"), ["Mewtwo"])
+        XCTAssertEqual(SpeciesNames.english(in: "리오르"), ["Riolu"])
+        XCTAssertEqual(SpeciesNames.english(in: "Riolu"), [])
+    }
+
+    func testScannerFindsJapaneseAndPromoCards() {
+        let ja = CardMatcher(catalog: catalog).match(["リオル", "201/172 AR"], thorough: false).first
+        XCTAssertEqual(ja?.card.cardId, "ja:S12a-201")
+        XCTAssertGreaterThanOrEqual(ja?.score ?? 0, CardMatcher.confident)
+        let r = CardMatcher.read(["Kyogre", "MEP EN 117"])
+        XCTAssertEqual(r.number, "117")
+        XCTAssertTrue(r.codes.contains("mep"))
+        let promo = CardMatcher(catalog: catalog).match(["Kyogre", "HP 130", "MEP EN 117"], thorough: false).first
+        XCTAssertEqual(promo?.card.cardId, "en:mep-117")
+        XCTAssertGreaterThanOrEqual(promo?.score ?? 0, CardMatcher.confident)
     }
 
     func testDeviceOnlyCards() {

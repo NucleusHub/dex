@@ -35,6 +35,20 @@
                ReferencedContainer = "container:Dex.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FDFAF8F6AFD000113D7008AD"
+               BuildableName = "DexUITests.xctest"
+               BlueprintName = "DexUITests"
+               ReferencedContainer = "container:Dex.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -61,6 +75,17 @@
                BlueprintIdentifier = "172BE2151F2A438B1395B958"
                BuildableName = "DexTests.xctest"
                BlueprintName = "DexTests"
+               ReferencedContainer = "container:Dex.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FDFAF8F6AFD000113D7008AD"
+               BuildableName = "DexUITests.xctest"
+               BlueprintName = "DexUITests"
                ReferencedContainer = "container:Dex.xcodeproj">
             </BuildableReference>
          </TestableReference>
