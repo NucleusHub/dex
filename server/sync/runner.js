@@ -222,7 +222,8 @@ async function syncEnglishGaps({ force, localCounts }) {
     console.warn(`[dex] TCGdex en unavailable (${err.message})`)
     return { cardsWritten: 0, failed: ['en:*'] }
   }
-  const english = await Set_.find({ language: 'en', setId: { $not: /^en:/ } }).select('setId name seriesId seriesName').lean()
+  // Sets stored before the language field existed have none; they're English too.
+  const english = await Set_.find({ language: { $in: ['en', null] }, setId: { $not: /^en:/ } }).select('setId name seriesId seriesName').lean()
   const ids = new Set(english.map((s) => s.setId))
   const names = new Set(english.map((s) => normalizeName(s.name)))
   const seriesByName = new Map(english.map((s) => [normalizeName(s.seriesName), { seriesId: s.seriesId, seriesName: s.seriesName }]))
