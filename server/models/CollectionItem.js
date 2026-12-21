@@ -25,6 +25,8 @@ const collectionItemSchema = new mongoose.Schema(
     notes: { type: String, default: '' },
     favorite: { type: Boolean, default: false },
     purchase: { type: purchaseSchema, default: null },
+    // The owner's own picture of the card (an /api/dex/uploads/… path), shown instead of the catalog's.
+    photo: { type: String, default: '' },
   },
   { timestamps: true }
 )

@@ -194,6 +194,7 @@ export function shapeItem(i) {
     notes: i.notes || '',
     favorite: !!i.favorite,
     purchase: i.purchase || null,
+    photo: i.photo || '',
     addedAt: i.createdAt,
     updatedAt: i.updatedAt,
   }

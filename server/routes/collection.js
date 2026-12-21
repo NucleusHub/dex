@@ -6,7 +6,7 @@ import { toObjectId } from '../utils/ids.js'
 
 const router = Router()
 
-const FIELDS = ['quantity', 'condition', 'language', 'notes', 'favorite', 'purchase']
+const FIELDS = ['quantity', 'condition', 'language', 'notes', 'favorite', 'purchase', 'photo']
 
 function pick(body) {
   const out = {}
@@ -16,6 +16,8 @@ function pick(body) {
   if (out.purchase !== undefined && out.purchase !== null && typeof out.purchase !== 'object') {
     delete out.purchase
   }
+  // Only this server's own uploads, so a photo can't point anywhere else.
+  if (out.photo !== undefined && !(out.photo === '' || /^\/api\/dex\/uploads\/[\w.-]+$/.test(String(out.photo)))) delete out.photo
   return out
 }
 
