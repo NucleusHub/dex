@@ -92,7 +92,7 @@ struct CardTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            CachedImage(url: card.image.flatMap(URL.init(string:))) { CardPlaceholder() }
+            CachedImage(url: item?.photo.flatMap(CoverFiles.displayURL) ?? card.image.flatMap(URL.init(string:))) { CardPlaceholder() }
                 .aspectRatio(63.0 / 88.0, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .saturation(item == nil && dimUnowned ? 0 : 1)

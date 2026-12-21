@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-/// Binder cover pictures picked on this device. Saved locally first (`local:<file>`), so a cover works offline;
+/// Binder covers and card photos picked on this device. Saved locally first (`local:<file>`), so a cover works offline;
 /// sync uploads it to the server and keeps the local copy for display.
 enum CoverFiles {
     static let prefix = "local:"
@@ -46,6 +46,15 @@ enum CoverFiles {
         // Remember which upload a local file became, so the picture still shows from disk.
         UserDefaults.standard.set(url, forKey: "cover:\(remote)")
         return remote
+    }
+
+    /// Where to load a picked picture from: this device's file when it has one, else the server's upload.
+    @MainActor
+    static func displayURL(_ url: String) -> URL? {
+        if let file = file(url) ?? localFor(remote: url) { return file }
+        if url.hasPrefix("http") { return URL(string: url) }
+        guard !url.isEmpty, ActiveServer.config != nil else { return nil }
+        return URL(string: url, relativeTo: NucleusID.origin)
     }
 
     /// The local file behind an uploaded cover, if this device picked it.

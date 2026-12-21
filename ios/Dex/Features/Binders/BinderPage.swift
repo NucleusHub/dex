@@ -123,12 +123,13 @@ private struct PocketGrid: View {
     private func pocket(_ position: Int) -> some View {
         let cardId = binder.card(at: position)
         let summary = cardId.flatMap { catalog.summary($0) }
+        let picture = cardId.flatMap { store.item($0)?.photo }.flatMap(CoverFiles.displayURL) ?? summary?.image.flatMap(URL.init(string:))
         ZStack {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .strokeBorder(Nucleus.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Nucleus.well))
             if let cardId {
-                CachedImage(url: summary?.image.flatMap(URL.init(string:))) { CardPlaceholder() }
+                CachedImage(url: picture) { CardPlaceholder() }
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .saturation(store.isOwned(cardId) ? 1 : 0)
                     .opacity(store.isOwned(cardId) ? 1 : 0.5)
@@ -157,7 +158,7 @@ private struct PocketGrid: View {
             }
         }
         .draggable(String(position)) {
-            CachedImage(url: summary?.image.flatMap(URL.init(string:))) { CardPlaceholder() }.frame(width: 80)
+            CachedImage(url: picture) { CardPlaceholder() }.frame(width: 80)
         }
         .dropDestination(for: String.self) { values, _ in
             guard binder.canEditCards, let from = values.first.flatMap(Int.init) else { return false }

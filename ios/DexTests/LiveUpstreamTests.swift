@@ -74,6 +74,44 @@ final class LiveUpstreamTests: XCTestCase {
         XCTAssertTrue(pocket.isEmpty, "TCG Pocket sets stay out")
     }
 
+    @MainActor
+    func testMEPCardGetsChartPoints() async throws {
+        let (_, cards) = try await TCGdex.set(code: "en", "mep", series: [:])
+        let store = PriceStore(fileURL: FileManager.default.temporaryDirectory.appending(path: "mep-prices-\(UUID()).json"))
+        let catalog = CatalogStore(root: FileManager.default.temporaryDirectory.appending(path: "mep-cat-\(UUID())"))
+        for id in ["en:mep-001", "en:mep-060", "en:mep-110"] {
+            let card = try XCTUnwrap(cards.first { $0.cardId == id })
+            await store.checkToday(card, catalog: catalog)
+            print("MEP", id, store.points(id).map { "\($0.day) cm=\($0.cardmarket ?? -1) tcg=\($0.tcgplayer ?? -1)" })
+            XCTAssertFalse(store.points(id).isEmpty, id)
+        }
+    }
+
+    func testMEPCardsGetPictures() async throws {
+        let (_, cards) = try await TCGdex.set(code: "en", "mep", series: [:])
+        XCTAssertTrue(cards.allSatisfy { $0.smallImage == nil }, "TCGdex lists MEP without pictures")
+        let umbreon = try await TCGdex.card("en:mep-110", base: try XCTUnwrap(cards.first { $0.cardId == "en:mep-110" }))
+        XCTAssertEqual(umbreon.smallImage?.absoluteString, "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_110_R_EN_SM.png")
+        XCTAssertNotNil(umbreon.marketValue)
+        XCTAssertTrue(umbreon.enriched)
+        // Froakie has no TCGplayer listing on TCGdex; Limitless still has it.
+        let froakie = try await TCGdex.card("en:mep-060", base: try XCTUnwrap(cards.first { $0.cardId == "en:mep-060" }))
+        XCTAssertEqual(froakie.smallImage?.absoluteString, "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_060_R_EN_SM.png")
+    }
+
+    func testJapanesePictureFallbacks() async throws {
+        let (_, cards) = try await TCGdex.set(.ja, "SM8b")
+        // Listed without a picture, but TCGdex's image server has it at the usual path.
+        let full = try await TCGdex.card("ja:SM8b-006", base: try XCTUnwrap(cards.first { $0.cardId == "ja:SM8b-006" }))
+        XCTAssertEqual(full.smallImage?.absoluteString, "https://assets.tcgdex.net/ja/SM/SM8b/006/low.webp")
+    }
+
+    func testJapaneseGuessedPictures() async throws {
+        let (_, cards) = try await TCGdex.set(.ja, "SV8")
+        let card = try XCTUnwrap(cards.first { $0.cardId == "ja:SV8-120" })
+        XCTAssertEqual(card.smallImage?.absoluteString, "https://assets.tcgdex.net/ja/SV/SV8/120/low.webp")
+    }
+
     func testTCGdexJapanese() async throws {
         let briefs = try await TCGdex.sets(.ja)
         XCTAssertTrue(briefs.contains { $0.id == "M2" })

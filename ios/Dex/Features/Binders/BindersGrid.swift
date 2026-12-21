@@ -75,11 +75,7 @@ struct BinderCoverImage: View {
     }
 
     private var uploadURL: URL? {
-        let url = binder.cover.url
-        if let file = CoverFiles.file(url) ?? CoverFiles.localFor(remote: url) { return file }
-        if url.hasPrefix("http") { return URL(string: url) }
-        guard !url.isEmpty, ActiveServer.config != nil else { return nil }
-        return URL(string: url, relativeTo: NucleusID.origin)
+        CoverFiles.displayURL(binder.cover.url)
     }
 
     private var glyph: some View {

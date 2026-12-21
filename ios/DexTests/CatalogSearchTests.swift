@@ -117,17 +117,41 @@ final class CatalogSearchTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(best?.score ?? 0, CardMatcher.confident)
     }
 
+    func testPictureCandidatesInOrder() {
+        let riolu = Card(cardId: "ja:M7-085", name: "リオル", setId: "ja:M7", setName: "", seriesId: "ja:M", seriesName: "", number: "085", supertype: "", language: "ja")
+        XCTAssertEqual(TCGdex.imageCandidates(riolu, product: nil).compactMap(\.small), [
+            "https://assets.tcgdex.net/ja/M/M7/085/low.webp",
+            "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpc/M7/M7_85_R_JP_SM.png",
+            "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpc/M7/M7_085_R_JP_SM.png",
+        ])
+        let promo = Card(cardId: "en:mep-060", name: "Froakie", setId: "en:mep", setName: "", seriesId: "mega-evolution", seriesName: "", number: "060", supertype: "", language: "en")
+        XCTAssertEqual(TCGdex.imageCandidates(promo, product: 42).compactMap(\.small), [
+            "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/MEP/MEP_060_R_EN_SM.png",
+            "https://tcgplayer-cdn.tcgplayer.com/product/42_200w.jpg",
+        ])
+    }
+
+    func testPicturesAreGuessedOnlyUntilFilledIn() throws {
+        func decode(enriched: Bool) throws -> Card {
+            let json = #"{"cardId":"ja:SM8b-006","name":"x","setId":"ja:SM8b","seriesId":"ja:SM","number":"006","language":"ja","images":{},"enriched":\#(enriched)}"#
+            return try JSONDecoder().decode(Card.self, from: Data(json.utf8))
+        }
+        XCTAssertEqual(try decode(enriched: false).smallImage?.absoluteString, "https://assets.tcgdex.net/ja/SM/SM8b/006/low.webp")
+        XCTAssertNil(try decode(enriched: true).smallImage, "a filled-in card without a picture had none anywhere")
+    }
+
     func testPriceHistorySeedsFromAverages() {
         let file = root.appending(path: "prices-test.json")
         let prices = PriceStore(fileURL: file)
         let json: JSONValue = ["cardmarket": ["trendPrice": 10, "avg30": 8, "avg7": 9, "avg1": 9.5]]
-        prices.record("x", prices: json, day: "2026-12-20")
+        let today = PriceStore.dayFormatter.string(from: Date())
+        prices.record("x", prices: json, day: today)
         let pts = prices.points("x")
         XCTAssertEqual(pts.count, 4)
         XCTAssertEqual(pts.filter(\.estimated).count, 3)
         XCTAssertEqual(pts.last?.cardmarket, 10)
         // A second check on the same day replaces that day's point instead of adding one.
-        prices.record("x", prices: ["cardmarket": ["trendPrice": 11]], day: "2026-12-20")
+        prices.record("x", prices: ["cardmarket": ["trendPrice": 11]], day: today)
         XCTAssertEqual(prices.points("x").count, 4)
         XCTAssertEqual(prices.points("x").last?.cardmarket, 11)
     }

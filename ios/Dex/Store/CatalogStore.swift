@@ -116,6 +116,10 @@ final class CatalogStore {
         // Indexes saved before international names carried English aliases.
         for i in s.summaries.indices where s.summaries[i].language != "en" {
             s.summaries[i].searchName = CardSummary.searchName(s.summaries[i].name)
+            let c = s.summaries[i]
+            if c.image == nil, let guess = TCGdex.guessedImage(cardId: c.cardId, setId: c.setId, seriesId: c.seriesId, number: c.number) {
+                s.summaries[i].image = "\(guess)/low.webp"
+            }
         }
         series = s.series.sorted { ($0.lastRelease ?? "") > ($1.lastRelease ?? "") }
         setsByID = Dictionary(s.sets.map { ($0.setId, $0) }, uniquingKeysWith: { a, _ in a })
@@ -161,6 +165,30 @@ final class CatalogStore {
         await replace([full])
         return full
     }
+
+    /// Fills in every slim TCGdex card of a set at once (pictures, elements, rarity, prices), so its grid and filters
+    /// are complete. Runs once per set; cards that fail stay slim and are tried again next time.
+    func enrichSet(_ setId: String) async -> [Card]? {
+        guard !enriching.contains(setId), let cards = await cards(in: setId) else { return nil }
+        let slim = cards.filter { $0.source == .tcgdex && !$0.enriched }
+        guard !slim.isEmpty else { return nil }
+        enriching.insert(setId)
+        defer { enriching.remove(setId) }
+        var full: [Card] = []
+        await withTaskGroup(of: Card?.self) { group in
+            var queue = slim.makeIterator()
+            for _ in 0..<6 { if let c = queue.next() { group.addTask { try? await TCGdex.card(c.cardId, base: c) } } }
+            for await done in group {
+                if let done { full.append(done) }
+                if let c = queue.next() { group.addTask { try? await TCGdex.card(c.cardId, base: c) } }
+            }
+        }
+        guard !full.isEmpty else { return nil }
+        await replace(full)
+        return await self.cards(in: setId)
+    }
+
+    @ObservationIgnored private var enriching: Set<String> = []
 
     /// Writes changed cards (fresh prices, enrichment) back into their set files and the search index.
     func replace(_ changed: [Card]) async {

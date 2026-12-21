@@ -223,6 +223,13 @@ enum TCGdex {
         return nil
     }
 
+    /// TCGdex lists many international cards without a picture that its image server still has at the usual path.
+    static func guessedImage(cardId: String, setId: String, seriesId: String, number: String) -> String? {
+        guard let lang = CatalogLanguage.of(cardId), let serie = seriesId.split(separator: ":", maxSplits: 1).last,
+              seriesId.contains(":"), !number.isEmpty else { return nil }
+        return "https://assets.tcgdex.net/\(lang.rawValue)/\(serie)/\(CatalogLanguage.bare(setId))/\(number)"
+    }
+
     /// Ids like Japanese "SM1+" need escaping: a bare "+" in a path reads as a space and the set is never found.
     static func url(_ parts: String...) -> URL {
         let allowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "+/"))
@@ -290,10 +297,13 @@ enum TCGdex {
                           printedTotal: d.cardCount?.official ?? 0, total: d.cards?.count ?? d.cardCount?.total ?? 0, releaseDate: d.releaseDate,
                           ptcgoCode: d.id, symbolUrl: d.symbol.map { "\($0).png" }, logoUrl: d.logo.map { "\($0).png" },
                           source: .tcgdex, language: lang?.rawValue ?? "en")
+        let image = { (c: SetDetail.CardBrief) in
+            c.image ?? guessedImage(cardId: prefixed(c.id), setId: set.setId, seriesId: set.seriesId, number: c.localId ?? "")
+        }
         let cards = (d.cards ?? []).map { c in
             Card(cardId: prefixed(c.id), name: c.name ?? "", setId: set.setId, setName: set.name, seriesId: set.seriesId,
                  seriesName: seriesName, number: c.localId ?? "", supertype: "", language: lang?.rawValue ?? "en",
-                 images: .init(small: c.image.map { "\($0)/low.webp" }, large: c.image.map { "\($0)/high.webp" }))
+                 images: .init(small: image(c).map { "\($0)/low.webp" }, large: image(c).map { "\($0)/high.webp" }))
         }
         return (set, cards)
     }
@@ -310,7 +320,12 @@ enum TCGdex {
         c.supertype = d.category ?? c.supertype
         c.subtypes = d.stage.map { [$0] } ?? c.subtypes
         c.flavorText = d.description ?? c.flavorText
-        if let image = d.image { c.images = .init(small: "\(image)/low.webp", large: "\(image)/high.webp") }
+        if let image = d.image {
+            c.images = .init(small: "\(image)/low.webp", large: "\(image)/high.webp")
+        } else {
+            // Kept empty when nothing has it, so the tile shows the placeholder instead of a broken address.
+            c.images = await fallbackImages(c, product: tcgplayerProduct(d.pricing)) ?? Card.Images()
+        }
         if let pricing = d.pricing { c.prices = pricesJSON(pricing) }
         c.marketValue = PriceMath.headline(c.prices)
         c.enriched = true
@@ -360,6 +375,52 @@ enum TCGdex {
     }
 
     /// TCGdex's Cardmarket block, renamed to pokemontcg.io's keys so the rest of the app reads one shape.
+    /// Pictures for cards TCGdex lists without one, tried in order: its own image server's usual path, Limitless
+    /// (MEP promos, many Japanese sets), then TCGplayer's product picture. The first that exists wins.
+    static func fallbackImages(_ card: Card, product: Int?) async -> Card.Images? {
+        for c in imageCandidates(card, product: product) {
+            guard let small = c.small.flatMap(URL.init(string:)) else { continue }
+            var request = URLRequest(url: small, timeoutInterval: 10)
+            request.httpMethod = "HEAD"
+            if let (_, response) = try? await URLSession.shared.data(for: request), (response as? HTTPURLResponse)?.statusCode == 200 { return c }
+        }
+        return nil
+    }
+
+    static func imageCandidates(_ card: Card, product: Int?) -> [Card.Images] {
+        let set = CatalogLanguage.bare(card.setId)
+        let digits = card.number.allSatisfy(\.isNumber)
+        let padded = digits ? String(repeating: "0", count: max(0, 3 - card.number.count)) + card.number : card.number
+        let limitless = "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com"
+        var candidates: [Card.Images] = []
+        if let guess = guessedImage(cardId: card.cardId, setId: card.setId, seriesId: card.seriesId, number: card.number) {
+            candidates.append(.init(small: "\(guess)/low.webp", large: "\(guess)/high.webp"))
+        }
+        switch CatalogLanguage.of(card.cardId) {
+        case .ja?:
+            // Limitless pads older sets' numbers (SV8_045) but not newer ones (M7_10).
+            for n in Set([padded, card.number.drop { $0 == "0" }.isEmpty ? card.number : String(card.number.drop { $0 == "0" })]).sorted(by: >) {
+                candidates.append(.init(small: "\(limitless)/tpc/\(set)/\(set)_\(n)_R_JP_SM.png", large: "\(limitless)/tpc/\(set)/\(set)_\(n)_R_JP_LG.png"))
+            }
+        case nil:
+            let code = set.uppercased()
+            candidates.append(.init(small: "\(limitless)/tpci/\(code)/\(code)_\(padded)_R_EN_SM.png", large: "\(limitless)/tpci/\(code)/\(code)_\(padded)_R_EN_LG.png"))
+        default: break
+        }
+        if let product {
+            candidates.append(.init(small: "https://tcgplayer-cdn.tcgplayer.com/product/\(product)_200w.jpg",
+                                    large: "https://tcgplayer-cdn.tcgplayer.com/product/\(product)_in_1000x1000.jpg"))
+        }
+        return candidates
+    }
+
+    private static func tcgplayerProduct(_ pricing: JSONValue?) -> Int? {
+        for (_, v) in pricing?.object?["tcgplayer"]?.object ?? [:] {
+            if let id = v.object?["productId"]?.double, id > 0 { return Int(id) }
+        }
+        return nil
+    }
+
     private static func pricesJSON(_ pricing: JSONValue) -> JSONValue {
         var o: [String: JSONValue] = [:]
         if let cm = pricing.object?["cardmarket"]?.object {

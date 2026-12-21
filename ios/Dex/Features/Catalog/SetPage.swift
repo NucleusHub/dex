@@ -8,6 +8,7 @@ struct SetPage: View {
     @Environment(CatalogStore.self) private var catalog
     @Environment(Preferences.self) private var preferences
     @Environment(Navigator.self) private var navigator
+    @Environment(PriceStore.self) private var prices
     @State private var cards: [Card]?
     @State private var owned: CatalogStore.Filter.Owned = .all
     @State private var query = ""
@@ -60,7 +61,13 @@ struct SetPage: View {
                 SwiftUI.ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
             }
         }
-        .task(id: setId) { cards = await catalog.cards(in: setId) ?? [] }
+        .task(id: setId) {
+            cards = await catalog.cards(in: setId) ?? []
+            if let full = await catalog.enrichSet(setId) {
+                cards = full
+                prices.seed(from: full)
+            }
+        }
     }
 
     private var filters: some View {

@@ -648,6 +648,16 @@
         }
       }
     },
+    "Add your photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat vlastní fotku"
+          }
+        }
+      }
+    },
     "Advanced" : {
       "localizations" : {
         "cs" : {
@@ -1224,6 +1234,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vybrat jiný obrázek"
+          }
+        }
+      }
+    },
+    "Choose from library" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat z knihovny"
           }
         }
       }
@@ -1857,6 +1877,7 @@
       }
     },
     "Energy" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -3220,6 +3241,16 @@
         }
       }
     },
+    "Remove photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat fotku"
+          }
+        }
+      }
+    },
     "Remove the catalog?" : {
       "localizations" : {
         "cs" : {
@@ -3721,6 +3752,16 @@
         }
       }
     },
+    "Take photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyfotit"
+          }
+        }
+      }
+    },
     "Thai" : {
       "localizations" : {
         "cs" : {
@@ -3973,6 +4014,7 @@
       }
     },
     "Trainer" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -4241,6 +4283,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sbírka na serveru zůstane v každém případě."
+          }
+        }
+      }
+    },
+    "Your photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní fotka"
           }
         }
       }

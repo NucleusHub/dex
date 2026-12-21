@@ -146,6 +146,7 @@ final class CloudSync {
         var notes: String?
         var favorite: Bool?
         var purchase: Purchase?
+        var photo: String?
         var addedAt: String?
         var updatedAt: String?
         var card: CardRef?
@@ -201,7 +202,14 @@ final class CloudSync {
                                      tombstones: ids(before.deleted, "item:"), pending: Set(ids(before.pending, "item:")),
                                      synced: book.synced.compactMapKeys("item:"), initialized: initialized)
         var pushedItems: [String: String] = [:]
-        for item in itemPlan.create + itemPlan.update where catalog.isServerCard(item.cardId) {
+        var uploadedPhotos: [String: (local: String, remote: String)] = [:]
+        for var item in itemPlan.create + itemPlan.update where catalog.isServerCard(item.cardId) {
+            // A photo taken on this device goes up first; if that fails the item waits for the next round.
+            if let photo = item.photo, CoverFiles.isLocal(photo) {
+                guard let remote = try? await CoverFiles.upload(photo, auth: auth) else { continue }
+                item.photo = remote
+                uploadedPhotos[item.cardId] = (photo, remote)
+            }
             let isNew = remoteItems[item.cardId] == nil
             let written = isNew
                 ? try await api.json("POST", "collection", body: itemBody(item, includeCard: true))
@@ -293,6 +301,7 @@ final class CloudSync {
 
         // Back on the device. Anything edited while the requests ran stays pending for the next round.
         var doc = store.document
+        for (cardId, p) in uploadedPhotos where doc.items[cardId]?.photo == p.local { doc.items[cardId]?.photo = p.remote }
         for (cardId, sentAt) in pushedItems where doc.items[cardId]?.updatedAt == sentAt { doc.pending.remove(DexDocument.Key.item(cardId)) }
         for remote in itemPlan.pull where !doc.pending.contains(DexDocument.Key.item(remote.record.cardId)) {
             doc.items[remote.record.cardId] = remote.record
@@ -350,7 +359,7 @@ final class CloudSync {
         return CollectionItem(cardId: s.cardId, setId: setId, seriesId: seriesId, quantity: max(1, s.quantity ?? 1),
                               condition: Condition(rawValue: s.condition ?? "") ?? .near_mint, language: s.language ?? "en",
                               notes: s.notes ?? "", favorite: s.favorite ?? false, purchase: s.purchase,
-                              addedAt: s.addedAt ?? now, updatedAt: s.updatedAt ?? now)
+                              addedAt: s.addedAt ?? now, updatedAt: s.updatedAt ?? now, photo: s.photo?.isEmpty == false ? s.photo : nil)
     }
 
     private func binder(_ s: ServerBinder, id: String, slots: [BinderSlot]) -> Binder {
@@ -365,6 +374,8 @@ final class CloudSync {
             "quantity": .number(Double(item.quantity)), "condition": .string(item.condition.rawValue),
             "language": .string(item.language), "notes": .string(item.notes), "favorite": .bool(item.favorite),
         ]
+        // A photo still only on this device isn't sent; the sync uploads it first.
+        if !CoverFiles.isLocal(item.photo ?? "") { o["photo"] = .string(item.photo ?? "") }
         if let p = item.purchase {
             o["purchase"] = ["price": JSONValue(p.price), "currency": .string(p.currency), "date": JSONValue(p.date), "source": .string(p.source)]
         } else {

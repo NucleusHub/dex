@@ -161,6 +161,12 @@ struct Card: Codable, Hashable, Identifiable {
         nationalPokedexNumbers = try c.decodeIfPresent([Int].self, forKey: .nationalPokedexNumbers) ?? []
         language = try c.decodeIfPresent(String.self, forKey: .language) ?? "en"
         images = try c.decodeIfPresent(Images.self, forKey: .images) ?? Images()
+        // Once a card was filled in, an empty picture means none was found; don't guess again.
+        let filledIn = try c.decodeIfPresent(Bool.self, forKey: .enriched) ?? false
+        if images.small == nil, images.large == nil, !filledIn,
+           let guess = TCGdex.guessedImage(cardId: cardId, setId: setId, seriesId: seriesId, number: number) {
+            images = Images(small: "\(guess)/low.webp", large: "\(guess)/high.webp")
+        }
         marketValue = try? c.decodeIfPresent(MarketValue.self, forKey: .marketValue)
         prices = try c.decodeIfPresent(JSONValue.self, forKey: .prices) ?? .object([:])
         links = try c.decodeIfPresent(JSONValue.self, forKey: .links) ?? .object([:])

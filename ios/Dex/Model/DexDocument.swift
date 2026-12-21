@@ -61,6 +61,8 @@ struct CollectionItem: Codable, Equatable, Identifiable {
     var purchase: Purchase?
     var addedAt: String
     var updatedAt: String
+    /// Your own picture of the card (`local:` until synced, then the server's upload path); optional so older saves load.
+    var photo: String?
 
     var id: String { cardId }
 }

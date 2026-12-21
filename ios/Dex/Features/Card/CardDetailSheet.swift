@@ -55,7 +55,7 @@ private struct CardDetailPage: View {
         ScrollView {
             VStack(spacing: 20) {
                 if let card {
-                    CachedImage(url: card.largeImage) {
+                    CachedImage(url: store.item(card.cardId)?.photo.flatMap(CoverFiles.displayURL) ?? card.largeImage) {
                         CachedImage(url: card.smallImage) { CardPlaceholder() }
                     }
                     .aspectRatio(63.0 / 88.0, contentMode: .fit)
@@ -141,6 +141,7 @@ private struct CardDetailPage: View {
                 NucleusRow("Favorite", icon: IconTile("heart.fill", tint: .pink)) {
                     Toggle("Favorite", isOn: Binding(get: { item.favorite }, set: { f in store.updateItem(card.cardId) { $0.favorite = f } })).labelsHidden()
                 }
+                PhotoRow(cardId: card.cardId, photo: item.photo)
                 NotesRow(text: item.notes) { notes in store.updateItem(card.cardId) { $0.notes = notes } }
                 PurchaseRows(purchase: item.purchase) { p in store.updateItem(card.cardId) { $0.purchase = p } }
             }
