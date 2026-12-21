@@ -15,7 +15,7 @@ final class ScreenshotTests: XCTestCase {
             ("dex", ["-tab", "dex"]), ("collection", ["-tab", "collection"]), ("binders", ["-tab", "binders"]), ("stats", ["-tab", "stats"]),
             ("settings", ["-route", "settings"]), ("catalog", ["-route", "catalog"]), ("search", ["-route", "search"]),
             ("series", ["-route", "series"]), ("set", ["-route", "set"]), ("card", ["-route", "card"]), ("binder", ["-route", "binder"]),
-            ("newbinder", ["-route", "newbinder"]), ("signin", ["-route", "signin"]),
+            ("newbinder", ["-route", "newbinder"]), ("signin", ["-route", "signin"]), ("handadded", ["-route", "handadded"]),
             ("light-settings", ["-route", "settings", "-appearance", "light"]), ("light-stats", ["-tab", "stats", "-appearance", "light"]),
         ]
         for (name, args) in screens + screens.map({ ("cs-" + $0.0, $0.1 + cs) }) {

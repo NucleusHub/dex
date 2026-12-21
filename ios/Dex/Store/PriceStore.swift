@@ -132,7 +132,7 @@ final class PriceStore {
         }
         let today = Self.dayFormatter.string(from: Date())
         // Anything TCGdex lists is priced there, per card; the rest by set from pokemontcg.io.
-        let english = ids.filter { TCGdex.ref($0) == nil }
+        let english = ids.filter { TCGdex.ref($0) == nil && !HandAdded.contains($0) }
         let international = ids.filter { TCGdex.ref($0) != nil }
         var fresh: [String: JSONValue] = [:]
         status = .refreshing(done: 0, total: ids.count)
@@ -191,6 +191,7 @@ final class PriceStore {
     func checkToday(_ card: Card, catalog: CatalogStore) async {
         let today = Self.dayFormatter.string(from: Date())
         let id = card.cardId
+        guard !HandAdded.contains(id) else { return }
         // Seeding from the catalog also writes today's point, so go by when the card was really fetched.
         guard !checking.contains(id), Date().timeIntervalSince(lastChecked[id] ?? .distantPast) > 3600 else { return }
         checking.insert(id)

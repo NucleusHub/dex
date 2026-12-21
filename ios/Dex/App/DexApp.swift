@@ -133,6 +133,7 @@ enum DebugLaunch {
         case "card": navigator.sheet = .card(CardRequest(cardId: SampleData.cards[0].cardId, siblings: SampleData.cards.map(\.cardId)))
         case "binder": if let b = store.binders.first { navigator.path = [.binder(b.id)] }
         case "newbinder": navigator.sheet = .newBinder
+        case "handadded": navigator.sheet = .handAdded(query: "riolu M7 085/078")
         case "signin": navigator.sheet = .signIn(nil)
         default: break
         }

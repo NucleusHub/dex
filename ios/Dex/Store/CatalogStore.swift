@@ -31,6 +31,8 @@ final class CatalogStore {
     var upstreamOnlyCount: Int { setsByID.values.filter { $0.source == .pokemontcgio }.count }
 
     @ObservationIgnored private var summaryByID: [String: CardSummary] = [:]
+    /// Cards added by hand, from the collection document; merged into lookups and search, never written to disk here.
+    @ObservationIgnored private var custom: [String: Card] = [:]
     @ObservationIgnored private var scanIndex: ScanIndex?
     @ObservationIgnored private var cardCache: [String: [Card]] = [:]
     @ObservationIgnored private var cacheOrder: [String] = []
@@ -80,8 +82,29 @@ final class CatalogStore {
 
     /// Whether the Dex server knows this card, so sync may send it.
     func isServerCard(_ cardId: String) -> Bool {
+        if HandAdded.contains(cardId) { return false }
         guard let setId = summaryByID[cardId]?.setId else { return CatalogLanguage.of(cardId) == nil }
         return setsByID[setId]?.source == .server
+    }
+
+    // MARK: Cards added by hand
+
+    func setCustom(_ cards: [String: Card]) {
+        guard cards != custom else { return }
+        for id in custom.keys where cards[id] == nil { summaryByID[id] = nil }
+        custom = cards
+        for c in cards.values { summaryByID[c.cardId] = CardSummary(c) }
+    }
+
+    /// The catalog card a hand-added one stands for: same language, set code (as printed or the set's id) and number.
+    func catalogMatch(language: String, setCode: String, number: String) -> CardSummary? {
+        let code = setCode.trimmingCharacters(in: .whitespaces).lowercased(), n = Self.trimNumber(number.trimmingCharacters(in: .whitespaces))
+        guard !code.isEmpty, !n.isEmpty else { return nil }
+        let sets = Set(setsByID.values.filter {
+            $0.language == language && (CatalogLanguage.bare($0.setId).lowercased() == code || $0.ptcgoCode.lowercased() == code)
+        }.map(\.setId))
+        guard !sets.isEmpty else { return nil }
+        return scanLookup.byNumber[n]?.first { sets.contains($0.setId) }
     }
 
     // MARK: Loading from disk
@@ -126,6 +149,7 @@ final class CatalogStore {
         setsBySeries = Dictionary(grouping: s.sets, by: \.seriesId).mapValues { $0.sorted { ($0.releaseDate ?? "") > ($1.releaseDate ?? "") } }
         summaries = s.summaries
         summaryByID = Dictionary(s.summaries.map { ($0.cardId, $0) }, uniquingKeysWith: { a, _ in a })
+        for c in custom.values { summaryByID[c.cardId] = CardSummary(c) }
         scanIndex = nil
         updatedAt = s.updatedAt
         cardCache = [:]
@@ -135,6 +159,7 @@ final class CatalogStore {
     // MARK: Cards
 
     func cards(in setId: String) async -> [Card]? {
+        if setId == HandAdded.setId { return custom.values.sorted { $0.name < $1.name } }
         if let hit = cardCache[setId] { return hit }
         let url = cardsURL(setId)
         let cards = await Task.detached(priority: .userInitiated) { () -> [Card]? in
@@ -192,7 +217,7 @@ final class CatalogStore {
 
     /// Writes changed cards (fresh prices, enrichment) back into their set files and the search index.
     func replace(_ changed: [Card]) async {
-        for (setId, group) in Dictionary(grouping: changed, by: \.setId) {
+        for (setId, group) in Dictionary(grouping: changed, by: \.setId) where setId != HandAdded.setId {
             guard var cards = await cards(in: setId) else { continue }
             let byID = Dictionary(group.map { ($0.cardId, $0) }, uniquingKeysWith: { _, b in b })
             cards = cards.map { byID[$0.cardId] ?? $0 }
@@ -235,6 +260,8 @@ final class CatalogStore {
         var number: String?
         var printedTotal: Int?
         var setIDs: Set<String>?
+        /// The set code as typed, which is all a hand-added card has.
+        var code: String?
         /// Just a number: it may be a collector number or part of a name ("Porygon2").
         var isNumberOnly = false
     }
@@ -254,9 +281,11 @@ final class CatalogStore {
         // A leading set code followed by a number: "pre 124", "sv3pt5 25".
         if rest.count >= 1, out.setIDs == nil {
             let code = rest[0].lowercased()
-            let matches = Set(setsByID.values.filter { $0.code.lowercased() == code || CatalogLanguage.bare($0.setId).lowercased() == code }.map(\.setId))
+            var matches = Set(setsByID.values.filter { $0.code.lowercased() == code || CatalogLanguage.bare($0.setId).lowercased() == code }.map(\.setId))
+            if custom.values.contains(where: { $0.setName.lowercased() == code }) { matches.insert(HandAdded.setId) }
             if !matches.isEmpty, rest.count == 1 ? out.number != nil : rest[1].range(of: #"^[A-Za-z]{0,4}\d{1,4}[A-Za-z]?$"#, options: .regularExpression) != nil {
                 out.setIDs = matches
+                out.code = code
                 if rest.count >= 2 { out.number = Self.trimNumber(rest[1]); rest.removeFirst(2) } else { rest.removeFirst() }
             }
         }
@@ -285,12 +314,13 @@ final class CatalogStore {
         let query = parse(filter.query)
         var results: [CardSummary] = []
         var total = 0
-        for s in summaries {
+        for s in summaries + custom.values.map(CardSummary.init) {
             if let id = filter.seriesId, s.seriesId != id { continue }
             if let r = filter.rarity, s.rarity != r { continue }
             if let t = filter.type, !s.types.contains(t) { continue }
             if let l = filter.language, s.language != l { continue }
             if let ids = query.setIDs, !ids.contains(s.setId) { continue }
+            if s.setId == HandAdded.setId, let code = query.code, custom[s.cardId]?.setName.lowercased() != code { continue }
             if let pt = query.printedTotal, setsByID[s.setId]?.printedTotal != pt { continue }
             let numberHit = query.number.map { Self.trimNumber(s.number) == $0 } ?? false
             if query.isNumberOnly {

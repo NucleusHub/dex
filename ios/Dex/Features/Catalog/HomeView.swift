@@ -129,7 +129,8 @@ private struct StatsCard: View {
         let counted = preferences.countedLanguages(in: catalog.languages)
         let series = catalog.series.filter { counted.contains($0.language) }
         let items = store.items.filter { counted.contains(CatalogLanguage.code($0.key)) }
-        let progress = Progress(owned: items.count, total: series.reduce(0) { $0 + $1.cardCount })
+        // Hand-added cards aren't in the catalog's total, so they don't count as collected yet.
+        let progress = Progress(owned: items.keys.filter { !HandAdded.contains($0) }.count, total: series.reduce(0) { $0 + $1.cardCount })
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text("Collected").font(.system(size: 13, weight: .semibold)).textCase(.uppercase).foregroundStyle(Nucleus.secondaryText)

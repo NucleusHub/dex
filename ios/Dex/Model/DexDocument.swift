@@ -111,12 +111,21 @@ struct DexSettings: Codable, Equatable {
 
 /// Everything personal, kept on the device. `pending` lists what changed here since the server last took it,
 /// and `deleted` the records removed here that the server still has to drop.
+/// Cards added by hand: device-only, priceless, and handed over to the catalog card once it arrives.
+enum HandAdded {
+    static let prefix = "custom:"
+    static let setId = "custom"
+    static func contains(_ cardId: String) -> Bool { cardId.hasPrefix(prefix) }
+}
+
 struct DexDocument: Codable, Equatable {
     var items: [String: CollectionItem] = [:]
     var binders: [Binder] = []
     var settings = DexSettings()
     var pending: Set<String> = []
     var deleted: [String: String] = [:]
+    /// Cards no catalog has yet, added by hand; optional so older saves load.
+    var customCards: [String: Card]?
 
     var isEmpty: Bool { items.isEmpty && binders.isEmpty }
 

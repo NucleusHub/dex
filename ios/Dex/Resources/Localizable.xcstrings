@@ -12,12 +12,32 @@
         }
       }
     },
+    "%@ is in the catalog now; your copy moved to it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ už je v katalogu; vaše karta se na ni přesunula."
+          }
+        }
+      }
+    },
     "%@ will be used for signing in." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ se použije pro přihlášení."
+          }
+        }
+      }
+    },
+    "%@ · %@ is already there, so there's no need to add it by hand." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ už v katalogu je, není potřeba ji přidávat ručně."
           }
         }
       }
@@ -588,6 +608,16 @@
         }
       }
     },
+    "Add a card by hand" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat kartu ručně"
+          }
+        }
+      }
+    },
     "Add a copy" : {
       "localizations" : {
         "cs" : {
@@ -654,6 +684,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat vlastní fotku"
+          }
+        }
+      }
+    },
+    "Added by hand" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidáno ručně"
           }
         }
       }
@@ -984,6 +1024,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Katalog karet"
+          }
+        }
+      }
+    },
+    "Card details" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Údaje o kartě"
           }
         }
       }
@@ -1846,6 +1896,16 @@
         }
       }
     },
+    "Edit" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upravit"
+          }
+        }
+      }
+    },
     "Edit binder" : {
       "localizations" : {
         "cs" : {
@@ -2545,6 +2605,16 @@
         }
       }
     },
+    "No catalog has this card yet. Once one does, your copy moves to it, with its photo, notes and binder pockets." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuhle kartu zatím žádný katalog nemá. Až ji bude mít, vaše karta se na ni přesune i s fotkou, poznámkami a místy v albech."
+          }
+        }
+      }
+    },
     "No favorites" : {
       "localizations" : {
         "cs" : {
@@ -2621,6 +2691,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nestaženo"
+          }
+        }
+      }
+    },
+    "Not here? Add it by hand" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není tu? Přidejte ji ručně"
           }
         }
       }
@@ -2716,6 +2796,16 @@
         }
       }
     },
+    "Number" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Číslo"
+          }
+        }
+      }
+    },
     "Offline. Changes sync when the server is back." : {
       "localizations" : {
         "cs" : {
@@ -2786,12 +2876,32 @@
         }
       }
     },
+    "Open it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít"
+          }
+        }
+      }
+    },
     "Opens %@ in your browser." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otevře %@ v prohlížeči."
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepovinné"
           }
         }
       }
@@ -3451,6 +3561,26 @@
         }
       }
     },
+    "Set code" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kód sady"
+          }
+        }
+      }
+    },
+    "Set code and number as printed at the bottom of the card, like M7 and 085. Once the catalog has this card, your copy moves to it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kód sady a číslo tak, jak jsou vytištěné dole na kartě, třeba M7 a 085. Až katalog kartu bude mít, vaše karta se na ni přesune."
+          }
+        }
+      }
+    },
     "Set logo" : {
       "localizations" : {
         "cs" : {
@@ -3889,6 +4019,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tento účet nemůže Dex na serveru používat."
+          }
+        }
+      }
+    },
+    "This card is in the catalog" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahle karta v katalogu je"
           }
         }
       }

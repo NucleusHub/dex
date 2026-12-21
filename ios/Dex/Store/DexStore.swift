@@ -69,10 +69,75 @@ final class DexStore {
 
     func remove(_ cardId: String) {
         guard document.items[cardId] != nil else { return }
+        if HandAdded.contains(cardId) { return removeHandAdded(cardId) }
         mutate(DexDocument.Key.item(cardId)) { doc in
             doc.items[cardId] = nil
             doc.deleted[DexDocument.Key.item(cardId)] = Timestamp.now()
         }
+    }
+
+    // MARK: Cards added by hand
+
+    var customCards: [String: Card] { document.customCards ?? [:] }
+
+    func addHandAdded(_ card: Card, photo: String?) {
+        saveHandAdded(card)
+        add(card)
+        if let photo { updateItem(card.cardId) { $0.photo = photo } }
+    }
+
+    func saveHandAdded(_ card: Card) {
+        var doc = document
+        doc.customCards = (doc.customCards ?? [:]).merging([card.cardId: card]) { _, new in new }
+        document = doc
+        scheduleSave()
+    }
+
+    /// The card goes with its copy: it only exists to be collected. Never sent, so no tombstone.
+    private func removeHandAdded(_ cardId: String) {
+        var doc = document
+        doc.items[cardId] = nil
+        doc.customCards?[cardId] = nil
+        doc.pending.remove(DexDocument.Key.item(cardId))
+        document = doc
+        recount()
+        scheduleSave()
+        listeners.forEach { $0() }
+    }
+
+    /// Moves a hand-added card's copies, details and binder pockets onto the catalog card that has arrived.
+    func handOver(_ customId: String, to real: CardSummary) {
+        var doc = document
+        let now = Timestamp.now()
+        if let old = doc.items[customId] {
+            var item = doc.items[real.cardId] ?? old
+            if doc.items[real.cardId] != nil {
+                item.quantity += old.quantity
+                item.photo = item.photo ?? old.photo
+                item.notes = item.notes.isEmpty ? old.notes : item.notes
+                item.purchase = item.purchase ?? old.purchase
+                item.favorite = item.favorite || old.favorite
+            }
+            item.cardId = real.cardId
+            item.setId = real.setId
+            item.seriesId = real.seriesId
+            item.updatedAt = now
+            doc.items[real.cardId] = item
+            doc.pending.insert(DexDocument.Key.item(real.cardId))
+            doc.deleted[DexDocument.Key.item(real.cardId)] = nil
+        }
+        doc.items[customId] = nil
+        doc.customCards?[customId] = nil
+        doc.pending.remove(DexDocument.Key.item(customId))
+        for i in doc.binders.indices where doc.binders[i].slots.contains(where: { $0.cardId == customId }) {
+            for j in doc.binders[i].slots.indices where doc.binders[i].slots[j].cardId == customId { doc.binders[i].slots[j].cardId = real.cardId }
+            doc.binders[i].updatedAt = now
+            doc.pending.insert(DexDocument.Key.binder(doc.binders[i].id))
+        }
+        document = doc
+        recount()
+        scheduleSave()
+        listeners.forEach { $0() }
     }
 
     // MARK: Binders

@@ -25,6 +25,8 @@ enum Sheet: Identifiable, Hashable {
     case editBinder(String)
     case pickCard(binderID: String, position: Int)
     case signIn(NucleusServer?, NucleusID.Mode = .keep)
+    /// A card no catalog has, entered by hand; `query` prefills it, `cardId` edits one.
+    case handAdded(query: String = "", cardId: String? = nil)
 
     var id: Self { self }
 }

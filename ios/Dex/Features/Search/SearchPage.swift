@@ -23,6 +23,7 @@ struct SearchPage: View {
                     NucleusEmptyState("magnifyingglass", title: "Find any card", message: "Search by name, by number, or by code like PRE 124 or 4/102.")
                 } else if results.isEmpty {
                     NucleusEmptyState("questionmark.square.dashed", title: "No cards found", message: "Try another name or fewer filters.")
+                    addByHand.padding(.top, 8)
                 } else {
                     Text(total > results.count ? "Showing \(results.count) of \(total)" : "\(total) cards")
                         .font(.system(size: 13).monospacedDigit())
@@ -39,6 +40,7 @@ struct SearchPage: View {
                             .buttonStyle(NucleusPressStyle())
                         }
                     }
+                    addByHand.padding(.top, 24)
                 }
             }
         }
@@ -50,6 +52,15 @@ struct SearchPage: View {
             total = found.total
         }
         .onAppear { focused = filter.isEmpty }
+    }
+
+    /// For cards no catalog has yet, like a set released days ago.
+    private var addByHand: some View {
+        Button { navigator.present(.handAdded(query: filter.query)) } label: {
+            Label("Not here? Add it by hand", systemImage: "square.and.pencil")
+        }
+        .buttonStyle(NucleusSecondaryButtonStyle())
+        .frame(maxWidth: .infinity)
     }
 
     private var searchField: some View {

@@ -54,7 +54,7 @@ struct PhotoRow: View {
 }
 
 /// The system camera, returning the photo as JPEG.
-private struct CameraPicker: UIViewControllerRepresentable {
+struct CameraPicker: UIViewControllerRepresentable {
     let done: (Data?) -> Void
     @Environment(\.dismiss) private var dismiss
 

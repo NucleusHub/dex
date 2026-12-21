@@ -44,6 +44,7 @@ struct CardDetailSheet: View {
 
 private struct CardDetailPage: View {
     let cardId: String
+    @Environment(Navigator.self) private var navigator
     @Environment(DexStore.self) private var store
     @Environment(CatalogStore.self) private var catalog
     @Environment(PriceStore.self) private var prices
@@ -65,6 +66,7 @@ private struct CardDetailPage: View {
                     .padding(.top, 8)
 
                     titleBlock(card)
+                    if HandAdded.contains(card.cardId) { handAdded(card) }
                     ownership(card)
                     PriceChart(cardId: card.cardId)
                     if store.item(card.cardId) == nil { trackToggle(card) }
@@ -159,6 +161,8 @@ private struct CardDetailPage: View {
                 Button("Remove", role: .destructive) {
                     store.remove(card.cardId)
                     Haptics.warning()
+                    // A hand-added card goes with its copy, so there's nothing left to show.
+                    if HandAdded.contains(card.cardId) { navigator.sheet = nil }
                 }
             } message: {
                 Text("Binders keep showing it as an empty pocket until you take it out.")
@@ -197,6 +201,18 @@ private struct CardDetailPage: View {
                     }
                 })).labelsHidden()
             }
+        }
+    }
+
+    @ViewBuilder
+    private func handAdded(_ card: Card) -> some View {
+        NucleusSection(footer: Text("No catalog has this card yet. Once one does, your copy moves to it, with its photo, notes and binder pockets.")) {
+            Button { navigator.present(.handAdded(cardId: card.cardId)) } label: {
+                NucleusRow("Added by hand", icon: IconTile("square.and.pencil", tint: .orange)) {
+                    Text("Edit").foregroundStyle(.tint)
+                }
+            }
+            .buttonStyle(.plain)
         }
     }
 

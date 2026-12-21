@@ -54,6 +54,8 @@ struct RootView: View {
             .animation(NucleusMotion.quick, value: navigator.path.isEmpty)
         }
         .fullScreenCover(isPresented: $navigator.scanning) { ScannerView() }
+        .onChange(of: store.customCards, initial: true) { _, cards in catalog.setCustom(cards) }
+        .task(id: "\(catalog.summaries.count)-\(store.customCards.count)") { handOverArrivedCards() }
         .onOpenURL(perform: open)
         .confirmationDialog(Text("Use server \(pendingServer?.host ?? "")?"),
                             isPresented: Binding(get: { pendingServer != nil }, set: { if !$0 { pendingServer = nil } }),
@@ -94,6 +96,16 @@ struct RootView: View {
         await prices.refreshIfDue(preferences.priceRefresh, cards: Array(store.items.keys), catalog: catalog)
     }
 
+    /// Hand-added cards whose real card has reached the catalog move onto it.
+    private func handOverArrivedCards() {
+        guard catalog.loaded else { return }
+        for card in store.customCards.values {
+            guard let real = catalog.catalogMatch(language: card.language, setCode: card.setName, number: card.number) else { continue }
+            store.handOver(card.cardId, to: real)
+            navigator.show(String(localized: "\(real.name) is in the catalog now; your copy moved to it."), icon: "arrow.triangle.merge")
+        }
+    }
+
     @ViewBuilder
     private func sheetView(_ sheet: Sheet) -> some View {
         switch sheet {
@@ -102,6 +114,7 @@ struct RootView: View {
         case .editBinder(let id): BinderFormSheet(binderID: id)
         case .pickCard(let binderID, let position): CardPickerSheet(binderID: binderID, position: position)
         case .signIn(let prefill, let mode): ServerSignInSheet(prefill: prefill, mode: mode)
+        case .handAdded(let query, let cardId): HandAddedCardSheet(query: query, cardId: cardId)
         }
     }
 
