@@ -2,9 +2,12 @@ import { Router } from 'express'
 import Card from '../models/Card.js'
 import CollectionItem, { CONDITIONS } from '../models/CollectionItem.js'
 import { shapeCard, shapeItem } from './catalog.js'
-import { toObjectId } from '../utils/ids.js'
+import ValuePoint from '../models/ValuePoint.js'
+import { collectionValue, today } from '../utils/value.js'
 
 const router = Router()
+
+const HISTORY_DAYS = 90
 
 const FIELDS = ['quantity', 'condition', 'language', 'notes', 'favorite', 'purchase', 'photo']
 
@@ -51,30 +54,14 @@ router.get('/collection', async (req, res) => {
 
 router.get('/collection/value', async (req, res) => {
   try {
-    const pid = toObjectId(req.profile.profileId)
-    if (!pid) return res.json({ totals: [] })
-    const rows = await CollectionItem.aggregate([
-      { $match: { profileId: pid } },
-      {
-        $lookup: {
-          from: 'dexcards',
-          localField: 'cardId',
-          foreignField: 'cardId',
-          as: 'card',
-          pipeline: [{ $project: { marketValue: 1 } }],
-        },
-      },
-      { $unwind: '$card' },
-      { $match: { 'card.marketValue.amount': { $ne: null } } },
-      {
-        $group: {
-          _id: '$card.marketValue.currency',
-          amount: { $sum: { $multiply: ['$card.marketValue.amount', '$quantity'] } },
-          cards: { $sum: '$quantity' },
-        },
-      },
+    const { profileId } = req.profile
+    const since = new Date(Date.now() - HISTORY_DAYS * 86_400_000).toISOString().slice(0, 10)
+    const [totals, history] = await Promise.all([
+      collectionValue(profileId),
+      ValuePoint.find({ profileId, day: { $gte: since, $lt: today() } }).sort({ day: 1 }).select('-_id day totals').lean(),
     ])
-    res.json({ totals: rows.map((r) => ({ currency: r._id || 'EUR', amount: r.amount, cards: r.cards })) })
+    // Today's point is the live value, so cards added since the last refresh count.
+    res.json({ totals, history: totals.length ? [...history, { day: today(), totals }] : history })
   } catch (err) {
     res.status(500).json({ error: err.message })
   }

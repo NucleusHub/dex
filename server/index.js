@@ -7,6 +7,7 @@ import dexRoutes from './routes/index.js'
 import { loadBinderAccess } from './pluginHost.js'
 import { uploadsDir } from './utils/uploads.js'
 import { scheduleDailySync } from './sync/runner.js'
+import { scheduleDailyPrices } from './sync/prices.js'
 import { requireAppEnabled } from './core/server/appAccess.js'
 
 const app = express()
@@ -30,6 +31,7 @@ mongoose
     await loadBinderAccess()
     app.listen(PORT, () => console.log(`[dex] server on port ${PORT}`))
     scheduleDailySync()
+    scheduleDailyPrices()
   })
   .catch((err) => {
     console.error('[dex] MongoDB connection error:', err)

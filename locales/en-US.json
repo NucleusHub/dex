@@ -11,6 +11,11 @@
   "dex.home.subtitle": "{series} series · {sets} expansions",
   "dex.home.owned": "{count} cards collected",
 
+  "dex.value.title": "Collection value",
+  "dex.value.since": "since {date}",
+  "dex.value.cards": "{count} cards with a price",
+  "dex.value.starting": "Prices are checked once a day. The chart appears tomorrow.",
+
   "dex.progress.collected": "collected",
 
   "dex.series.sets": "{count} sets",

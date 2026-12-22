@@ -3,6 +3,7 @@ import Series from '../models/Series.js'
 import Binder from '../models/Binder.js'
 import CollectionItem from '../models/CollectionItem.js'
 import Settings from '../models/Settings.js'
+import ValuePoint from '../models/ValuePoint.js'
 import CatalogState from '../models/CatalogState.js'
 import { requireAdmin } from '../middleware/auth.js'
 import { describeSources } from '../sources/index.js'
@@ -88,6 +89,7 @@ router.post('/users/:userId/teardown', requireAdmin, async (req, res) => {
       CollectionItem.deleteMany({ profileId: req.params.userId }),
       Binder.deleteMany({ profileId: req.params.userId }),
       Settings.deleteMany({ profileId: req.params.userId }),
+      ValuePoint.deleteMany({ profileId: req.params.userId }),
     ])
     await Binder.updateMany({}, { $pull: { shares: { profileId: req.params.userId } } })
     res.json({ ok: true, deleted: items.deletedCount })

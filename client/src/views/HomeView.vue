@@ -9,6 +9,7 @@ import SeriesCard from '@/components/SeriesCard.vue'
 import CatalogEmpty from '@/components/CatalogEmpty.vue'
 import SettingsModal from '@/components/SettingsModal.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
+import ValueCard from '@/components/ValueCard.vue'
 import { useCatalog } from '@/composables/useCatalog.js'
 import { useCollection } from '@/composables/useCollection.js'
 import { count } from '@/utils/format.js'
@@ -70,6 +71,8 @@ onBeforeUnmount(stopWatchingSync)
           </div>
           <ProgressBar :owned="totalOwned" :total="totalCards" size="md" />
         </section>
+
+        <ValueCard v-if="series.length && totalOwned" />
 
         <div v-if="loading && !series.length" class="py-24 grid place-items-center text-slate-400">
           <Spinner class="w-7 h-7 animate-spin" />

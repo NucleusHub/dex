@@ -11,6 +11,11 @@
   "dex.home.subtitle": "{series} sérií · {sets} setů",
   "dex.home.owned": "{count} karet ve sbírce",
 
+  "dex.value.title": "Hodnota sbírky",
+  "dex.value.since": "od {date}",
+  "dex.value.cards": "karet s cenou: {count}",
+  "dex.value.starting": "Ceny se kontrolují jednou denně. Graf se objeví zítra.",
+
   "dex.progress.collected": "nasbíráno",
 
   "dex.series.sets": "{count} setů",
