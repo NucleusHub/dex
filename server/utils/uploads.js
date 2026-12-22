@@ -21,17 +21,21 @@ export function unlinkUpload(url) {
   if (isUploadUrl(url)) fs.unlink(path.join(uploadsDir, path.basename(url)), () => {})
 }
 
+// The extension decides how the file is served, so it comes from this list and never from the uploaded name.
+const EXTENSIONS = {
+  'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'image/avif': '.avif', 'image/heic': '.heic', 'image/heif': '.heif',
+}
+
 export const upload = multer({
   storage: multer.diskStorage({
     destination: uploadsDir,
     filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '')
-      cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`)
+      cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${EXTENSIONS[file.mimetype]}`)
     },
   }),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) cb(null, true)
+    if (EXTENSIONS[file.mimetype]) cb(null, true)
     else cb(new Error('Only image files are allowed'))
   },
 })
