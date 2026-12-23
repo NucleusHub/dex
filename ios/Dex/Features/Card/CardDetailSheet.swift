@@ -274,6 +274,17 @@ private struct NotesRow: View {
     }
 }
 
+/// The price field's text. No grouping: "1,500" would read back as one and a half.
+enum PurchaseText {
+    static func string(_ price: Double?) -> String {
+        price.map { $0.formatted(.number.precision(.fractionLength(0...2)).grouping(.never)) } ?? ""
+    }
+
+    static func price(_ text: String) -> Double? {
+        Double(text.filter { !$0.isWhitespace }.replacingOccurrences(of: ",", with: ".")).map { max(0, $0) }
+    }
+}
+
 /// What you paid: price, currency, date and where from. Off until switched on.
 private struct PurchaseRows: View {
     let purchase: Purchase?
@@ -296,7 +307,7 @@ private struct PurchaseRows: View {
                     .padding(.horizontal, 12)
                     .frame(height: 44)
                     .background(RoundedRectangle(cornerRadius: NucleusRadius.field, style: .continuous).fill(Nucleus.well))
-                Picker("Currency", selection: Binding(get: { purchase.currency }, set: { c in var p = purchase; p.currency = c; save(p) })) {
+                Picker("Currency", selection: Binding(get: { purchase.currency }, set: { c in var p = typed(purchase); p.currency = c; save(p) })) {
                     ForEach(["EUR", "USD", "CZK", "GBP", "JPY"], id: \.self) { Text(verbatim: $0).tag($0) }
                 }
                 .labelsHidden()
@@ -305,7 +316,7 @@ private struct PurchaseRows: View {
             .padding(.vertical, 8)
             DatePicker("Bought on", selection: Binding(
                 get: { Timestamp.date(purchase.date) ?? Date() },
-                set: { d in var p = purchase; p.date = Timestamp.string(d); save(p) }
+                set: { d in var p = typed(purchase); p.date = Timestamp.string(d); save(p) }
             ), displayedComponents: .date)
             .font(.system(size: 16))
             .padding(.horizontal, 16)
@@ -321,15 +332,21 @@ private struct PurchaseRows: View {
     }
 
     private func fill() {
-        price = purchase?.price.map { $0.formatted(.number.precision(.fractionLength(0...2))) } ?? ""
+        price = PurchaseText.string(purchase?.price)
         source = purchase?.source ?? ""
     }
 
-    private func commit() {
-        guard var p = purchase else { return }
-        let parsed = Double(price.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
-        p.price = parsed.map { max(0, $0) }
+    /// With what's in the fields, which a number pad never submits.
+    private func typed(_ purchase: Purchase) -> Purchase {
+        var p = purchase
+        p.price = PurchaseText.price(price)
         p.source = source.trimmingCharacters(in: .whitespaces)
+        return p
+    }
+
+    private func commit() {
+        guard let purchase else { return }
+        let p = typed(purchase)
         if p != purchase { save(p) }
     }
 }

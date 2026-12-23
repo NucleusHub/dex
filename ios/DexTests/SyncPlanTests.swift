@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Dex
 
@@ -69,5 +70,59 @@ final class SyncPlanTests: XCTestCase {
 
     func testNormalizeMatchesServer() {
         XCTAssertEqual(Normalize.name("Pokémon  Center—Pikachu!"), "pokemon center pikachu")
+    }
+
+    private func copy(_ quantity: Int, at: String) -> CollectionItem {
+        CollectionItem(cardId: "a", setId: "s", seriesId: "x", quantity: quantity, addedAt: at, updatedAt: at)
+    }
+
+    func testAServerCopyThatWinsAConflictReplacesThePendingOne() {
+        var before = DexDocument()
+        before.items["a"] = copy(1, at: "2026-01-01")
+        before.pending = ["item:a"]
+        var doc = before
+        XCTAssertTrue(doc.adopt(copy(3, at: "2026-02-01"), since: before))
+        XCTAssertEqual(doc.items["a"]?.quantity, 3)
+        XCTAssertTrue(doc.pending.isEmpty)
+    }
+
+    func testAnEditMadeDuringTheRoundBeatsTheServerCopy() {
+        var before = DexDocument()
+        before.items["a"] = copy(1, at: "2026-01-01")
+        var doc = before
+        doc.items["a"] = copy(2, at: "2026-03-01")
+        doc.pending = ["item:a"]
+        XCTAssertFalse(doc.adopt(copy(3, at: "2026-02-01"), since: before))
+        XCTAssertEqual(doc.items["a"]?.quantity, 2)
+        XCTAssertEqual(doc.pending, ["item:a"])
+    }
+
+    func testAServerEditAfterALocalDeleteBringsTheBinderBack() {
+        var before = DexDocument()
+        before.deleted = ["binder:b": "2026-01-01"]
+        before.pending = ["binder:b"]
+        var doc = before
+        XCTAssertTrue(doc.adopt(Binder(id: "b", name: "Back", createdAt: "2026", updatedAt: "2026-02-01"), since: before))
+        XCTAssertEqual(doc.binders.map(\.id), ["b"])
+        XCTAssertTrue(doc.deleted.isEmpty && doc.pending.isEmpty)
+    }
+
+    func testPurchasePriceSurvivesTheFieldsRoundTrip() {
+        for price in [0.5, 12, 1500, 1234567.89] {
+            XCTAssertEqual(PurchaseText.price(PurchaseText.string(price)), price)
+        }
+        XCTAssertEqual(PurchaseText.price("1\u{00a0}500,50"), 1500.5)
+        XCTAssertNil(PurchaseText.price(""))
+    }
+
+    func testPickedPicturesAreShrunkInPixelsNotPoints() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 2400, height: 1600), format: format).pngData { _ in }
+        let ref = try XCTUnwrap(CoverFiles.save(big))
+        let file = try XCTUnwrap(CoverFiles.file(ref))
+        defer { try? FileManager.default.removeItem(at: file) }
+        let saved = try XCTUnwrap(UIImage(data: Data(contentsOf: file))?.cgImage)
+        XCTAssertEqual([saved.width, saved.height], [1200, 800])
     }
 }

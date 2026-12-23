@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "You were signed out. Sign in again to sync your collection." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Byli jste odhlášeni. Pro synchronizaci sbírky se přihlaste znovu."
+          }
+        }
+      }
+    },
+    "Couldn't reach Nucleus ID. Check your connection." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se spojit s Nucleus ID. Zkontrolujte připojení."
+          }
+        }
+      }
+    },
+    "Some changes hadn't reached your account yet, so your collection was kept on this device." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé změny se ještě nedostaly na váš účet, proto sbírka zůstala v tomto zařízení."
+          }
+        }
+      }
+    },
+    "Sign-in failed: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlášení se nezdařilo: %@"
+          }
+        }
+      }
+    },
     "" : {},
     " " : {
       "localizations" : {

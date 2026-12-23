@@ -65,18 +65,18 @@ private final class FullSwipeBack: NSObject, UIGestureRecognizerDelegate {
         // The edge belongs to iOS's own interactive back swipe.
         let at = pan.location(in: view), start = at.x - pan.translation(in: view).x
         guard start > 24 else { return false }
-        // A sideways row (chips) scrolls back to its start first.
+        // A sideways row (chips) scrolls back to its start first; pagers never keep the swipe.
         var hit = view.hitTest(at, with: nil)
         while let h = hit {
-            if let s = h as? UIScrollView, s.contentSize.width > s.bounds.width + 1, s.contentOffset.x > -s.adjustedContentInset.left + 1 { return false }
+            if let s = h as? UIScrollView, !s.isPagingEnabled, s.contentSize.width > s.bounds.width + 1, s.contentOffset.x > -s.adjustedContentInset.left + 1 { return false }
             hit = h.superview
         }
         return true
     }
 
-    // Scroll views that can't move right (vertical ones, pagers on their first page) wait for this swipe to decide.
+    // Pagers and scroll views that can't move right (vertical ones) wait for this swipe to decide.
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
         guard let s = other.view as? UIScrollView, other === s.panGestureRecognizer else { return false }
-        return s.contentSize.width <= s.bounds.width + 1 || s.contentOffset.x <= -s.adjustedContentInset.left + 1
+        return s.isPagingEnabled || s.contentSize.width <= s.bounds.width + 1 || s.contentOffset.x <= -s.adjustedContentInset.left + 1
     }
 }

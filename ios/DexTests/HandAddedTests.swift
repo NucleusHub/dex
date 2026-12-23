@@ -100,4 +100,19 @@ final class HandAddedTests: XCTestCase {
         let doc = try JSONDecoder().decode(DexDocument.self, from: JSONSerialization.data(withJSONObject: old))
         XCTAssertNil(doc.customCards)
     }
+
+    func testRemovingAHandAddedCardEmptiesItsPockets() {
+        let card = riolu()
+        store.addHandAdded(card, photo: nil)
+        let binder = store.createBinder(name: "B", layout: .threeByThree, pageCount: 1, cover: BinderCover())
+        store.setSlot(binder, position: 2, cardId: card.cardId)
+        store.remove(card.cardId)
+        XCTAssertEqual(store.document.binders.first?.slots, [])
+    }
+
+    func testHandAddedCardsAreNotPriceChecked() async {
+        let prices = PriceStore(fileURL: root.appending(path: "prices.json"))
+        await prices.refresh(cards: [riolu().cardId], catalog: catalog)
+        XCTAssertEqual(prices.status, .idle)
+    }
 }

@@ -124,6 +124,8 @@ final class PriceStore {
     }
 
     private func runRefresh(ids: [String], catalog: CatalogStore) async {
+        // Hand-added cards have no price anywhere.
+        let ids = ids.filter { !HandAdded.contains($0) }
         guard !ids.isEmpty else {
             lastRefresh = Date()
             lastResult = String(localized: "Nothing to check yet: add cards to your collection or track a card's price.")
@@ -132,7 +134,7 @@ final class PriceStore {
         }
         let today = Self.dayFormatter.string(from: Date())
         // Anything TCGdex lists is priced there, per card; the rest by set from pokemontcg.io.
-        let english = ids.filter { TCGdex.ref($0) == nil && !HandAdded.contains($0) }
+        let english = ids.filter { TCGdex.ref($0) == nil }
         let international = ids.filter { TCGdex.ref($0) != nil }
         var fresh: [String: JSONValue] = [:]
         status = .refreshing(done: 0, total: ids.count)
@@ -203,6 +205,8 @@ final class PriceStore {
             let got = await PokemonTCG.prices([id]).prices[id]
             fresh = got.flatMap(PriceMath.headline) != nil ? got : await TCGdex.englishPrices(lookup([id], catalog: catalog))[id] ?? got
         }
+        // Swiped past before an answer: ask again next time.
+        if Task.isCancelled, fresh == nil { return }
         lastChecked[id] = Date()
         guard let fresh, fresh.object?.isEmpty == false else { return }
         record(id, prices: fresh, day: today)

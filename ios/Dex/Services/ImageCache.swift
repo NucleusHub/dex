@@ -23,7 +23,10 @@ actor ImageCache {
         if let task = inFlight[url] { return await task.value }
         let file = dir.appending(path: Self.key(url))
         let task = Task.detached(priority: .userInitiated) { () -> UIImage? in
-            if url.isFileURL { return (try? Data(contentsOf: url)).flatMap(UIImage.init(data:)) }
+            if url.isFileURL {
+                let image = (try? Data(contentsOf: url)).flatMap(UIImage.init(data:))
+                return image?.preparingForDisplay() ?? image
+            }
             if let data = try? Data(contentsOf: file), let image = UIImage(data: data) { return image.preparingForDisplay() ?? image }
             guard let (data, response) = try? await URLSession.shared.data(from: url),
                   (response as? HTTPURLResponse)?.statusCode == 200, let image = UIImage(data: data) else { return nil }

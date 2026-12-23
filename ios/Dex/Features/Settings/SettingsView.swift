@@ -130,12 +130,23 @@ struct SettingsView: View {
                     .buttonStyle(NucleusRowButtonStyle())
             }
         } else {
-            NucleusSection("Nucleus ID", footer: Text("Your collection is kept on this iPhone. Sign in to sync it with your Nucleus server and your other devices.")) {
+            NucleusSection("Nucleus ID", footer: auth.error.flatMap(Self.message).map { Text(verbatim: $0) }
+                           ?? Text("Your collection is kept on this iPhone. Sign in to sync it with your Nucleus server and your other devices.")) {
                 SwipeSafeButton { navigator.present(.signIn(nil)) } label: {
                     NucleusRow("Connect to your server", icon: IconTile("server.rack", tint: .indigo)) { Chevron() }
                 }
                 .buttonStyle(NucleusRowButtonStyle())
             }
+        }
+    }
+
+    private static func message(_ error: NucleusID.AuthError) -> String? {
+        switch error {
+        case .expired: String(localized: "You were signed out. Sign in again to sync your collection.")
+        case .offline: String(localized: "Couldn't reach Nucleus ID. Check your connection.")
+        case .cancelled: nil
+        case .keptUnsynced: String(localized: "Some changes hadn't reached your account yet, so your collection was kept on this device.")
+        case .failed(let reason): String(localized: "Sign-in failed: \(reason)")
         }
     }
 

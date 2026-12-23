@@ -78,3 +78,27 @@ struct SyncPlan<Record> {
         return plan
     }
 }
+
+extension DexDocument {
+    /// Takes the server's copy unless it was edited here after `before`, when the round started. A pending change
+    /// the plan decided against is dropped with it, or it would block that copy forever.
+    mutating func adopt(_ item: CollectionItem, since before: DexDocument) -> Bool {
+        let id = item.cardId, key = Key.item(id)
+        guard items[id] == before.items[id], deleted[key] == before.deleted[key] else { return false }
+        items[id] = item
+        deleted[key] = nil
+        pending.remove(key)
+        return true
+    }
+
+    mutating func adopt(_ binder: Binder, since before: DexDocument) -> Bool {
+        let key = Key.binder(binder.id)
+        let index = binders.firstIndex { $0.id == binder.id }
+        guard index.map({ binders[$0] }) == before.binders.first(where: { $0.id == binder.id }),
+              deleted[key] == before.deleted[key] else { return false }
+        if let index { binders[index] = binder } else { binders.append(binder) }
+        deleted[key] = nil
+        pending.remove(key)
+        return true
+    }
+}

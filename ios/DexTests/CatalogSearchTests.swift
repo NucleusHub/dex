@@ -155,6 +155,56 @@ final class CatalogSearchTests: XCTestCase {
         XCTAssertEqual(prices.points("x").count, 4)
         XCTAssertEqual(prices.points("x").last?.cardmarket, 11)
     }
+
+    func testTCGdexEnglishCardsAreNotTheServersEvenWhenUnknown() {
+        XCTAssertFalse(catalog.isServerCard("en:gone-1"))
+        XCTAssertTrue(catalog.isServerCard("sv99-1"))
+    }
+
+    func testPriceRefreshesLeaveTheCatalogsAgeAlone() async throws {
+        let old = Date(timeIntervalSinceNow: -100_000)
+        for name in ["series.json", "index.json"] {
+            try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: root.appending(path: name).path())
+        }
+        let loaded = await catalog.card("sv1-1")
+        var card = try XCTUnwrap(loaded)
+        card.prices = ["cardmarket": ["trendPrice": 2]]
+        await catalog.replace([card])
+
+        let again = CatalogStore(root: root)
+        await again.load()
+        XCTAssertEqual(try XCTUnwrap(again.updatedAt).timeIntervalSince(old), 0, accuracy: 1)
+        let index = try FileManager.default.attributesOfItem(atPath: root.appending(path: "index.json").path())
+        XCTAssertEqual(try XCTUnwrap(index[.modificationDate] as? Date).timeIntervalSince(old), 0, accuracy: 1, "nothing in the index changed")
+    }
+
+    func testTwoReplacesAtOnceBothSurvive() async throws {
+        let fresh = CatalogStore(root: root)
+        await fresh.load()
+        let both = await fresh.cards(["sv8pt5-1", "sv8pt5-124"])
+        var first = try XCTUnwrap(both["sv8pt5-1"]), second = try XCTUnwrap(both["sv8pt5-124"])
+        first.rarity = "Common"
+        second.rarity = "Rare"
+        let cold = CatalogStore(root: root)
+        await cold.load()
+        async let a: Void = cold.replace([first])
+        async let b: Void = cold.replace([second])
+        _ = await (a, b)
+
+        let disk = CatalogStore(root: root)
+        await disk.load()
+        let saved = await disk.cards(["sv8pt5-1", "sv8pt5-124"])
+        XCTAssertEqual(saved["sv8pt5-1"]?.rarity, "Common")
+        XCTAssertEqual(saved["sv8pt5-124"]?.rarity, "Rare")
+    }
+
+    func testARunningDownloadOnlyAnswersForWhatItFetches() {
+        let signedOut = CatalogStore.Request(server: false, languages: [], force: false)
+        XCTAssertFalse(signedOut.covers(.init(server: true, languages: [], force: false)))
+        XCTAssertFalse(signedOut.covers(.init(server: false, languages: [.ja], force: false)))
+        XCTAssertFalse(signedOut.covers(.init(server: false, languages: [], force: true)))
+        XCTAssertTrue(CatalogStore.Request(server: true, languages: [], force: true).covers(signedOut))
+    }
 }
 
 final class ScanStabilizerTests: XCTestCase {

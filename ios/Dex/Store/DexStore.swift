@@ -99,6 +99,11 @@ final class DexStore {
         doc.items[cardId] = nil
         doc.customCards?[cardId] = nil
         doc.pending.remove(DexDocument.Key.item(cardId))
+        for i in doc.binders.indices where doc.binders[i].slots.contains(where: { $0.cardId == cardId }) {
+            doc.binders[i].slots.removeAll { $0.cardId == cardId }
+            doc.binders[i].updatedAt = Timestamp.now()
+            doc.pending.insert(DexDocument.Key.binder(doc.binders[i].id))
+        }
         document = doc
         recount()
         scheduleSave()

@@ -19,7 +19,7 @@ struct NucleusEndpoints: Codable, Hashable {
 
 /// Checks a server before signing in to it: is it a Nucleus ID server, and is this its code.
 enum NucleusDiscovery {
-    static func discover(_ server: NucleusServer, session: URLSession = .shared) async throws -> NucleusEndpoints {
+    static func discover(_ server: NucleusServer, session: URLSession = NucleusID.session) async throws -> NucleusEndpoints {
         var request = URLRequest(url: server.discoveryURL, timeoutInterval: 10)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await load(request, session)
@@ -63,7 +63,7 @@ enum NucleusDiscovery {
     }
 
     /// 204 is accepted, 403 rejected; a malformed code is never sent.
-    static func check(code: String, on server: NucleusServer, session: URLSession = .shared) async throws {
+    static func check(code: String, on server: NucleusServer, session: URLSession = NucleusID.session) async throws {
         guard NucleusServer.isCode(code) else { throw ServerProblem.badCode }
         var request = URLRequest(url: server.origin.appending(path: "api/v1/auth/server-code"), timeoutInterval: 10)
         request.httpMethod = "POST"

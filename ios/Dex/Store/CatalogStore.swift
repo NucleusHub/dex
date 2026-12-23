@@ -83,7 +83,7 @@ final class CatalogStore {
     /// Whether the Dex server knows this card, so sync may send it.
     func isServerCard(_ cardId: String) -> Bool {
         if HandAdded.contains(cardId) { return false }
-        guard let setId = summaryByID[cardId]?.setId else { return CatalogLanguage.of(cardId) == nil }
+        guard let setId = summaryByID[cardId]?.setId else { return TCGdex.ref(cardId) == nil }
         return setsByID[setId]?.source == .server
     }
 
@@ -129,7 +129,8 @@ final class CatalogStore {
         func load<T: Decodable>(_ name: String, _ type: T.Type) -> T? {
             (try? Data(contentsOf: root.appending(path: name))).flatMap { try? dec.decode(T.self, from: $0) }
         }
-        let updated = (try? FileManager.default.attributesOfItem(atPath: root.appending(path: "index.json").path()))?[.modificationDate] as? Date
+        // series.json: only a download writes it, while every price refresh rewrites the index.
+        let updated = (try? FileManager.default.attributesOfItem(atPath: root.appending(path: "series.json").path()))?[.modificationDate] as? Date
         return Snapshot(series: load("series.json", [Series].self) ?? [], sets: load("sets.json", [CardSet].self) ?? [],
                         summaries: load("index.json", [CardSummary].self) ?? [], updatedAt: updated)
     }
@@ -165,6 +166,8 @@ final class CatalogStore {
         let cards = await Task.detached(priority: .userInitiated) { () -> [Card]? in
             (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([Card].self, from: $0) }
         }.value
+        // A `replace` may have landed while the file was being read.
+        if let newer = cardCache[setId] { return newer }
         if let cards { remember(setId, cards) }
         return cards
     }
@@ -217,17 +220,37 @@ final class CatalogStore {
 
     /// Writes changed cards (fresh prices, enrichment) back into their set files and the search index.
     func replace(_ changed: [Card]) async {
+        var reindex = false
         for (setId, group) in Dictionary(grouping: changed, by: \.setId) where setId != HandAdded.setId {
             guard var cards = await cards(in: setId) else { continue }
             let byID = Dictionary(group.map { ($0.cardId, $0) }, uniquingKeysWith: { _, b in b })
             cards = cards.map { byID[$0.cardId] ?? $0 }
-            try? await Self.write(cards, to: cardsURL(setId))
             remember(setId, cards)
-            for c in group { summaryByID[c.cardId] = CardSummary(c) }
+            for c in group {
+                let summary = CardSummary(c)
+                if summaryByID[c.cardId] != summary { reindex = true }
+                summaryByID[c.cardId] = summary
+            }
+            await writeInOrder(cards, to: cardsURL(setId))
         }
+        // The index holds no prices, so most refreshes leave it (thousands of cards) alone.
+        guard reindex else { return }
         summaries = summaries.map { summaryByID[$0.cardId] ?? $0 }
         scanIndex = nil
-        try? await Self.write(summaries, to: root.appending(path: "index.json"))
+        await writeInOrder(summaries, to: root.appending(path: "index.json"))
+    }
+
+    @ObservationIgnored private var lastWrite: Task<Void, Never>?
+
+    /// Overlapping writes of one file must land in the order they were made.
+    private func writeInOrder<T: Encodable & Sendable>(_ value: T, to url: URL) async {
+        let previous = lastWrite
+        let task = Task.detached(priority: .utility) {
+            await previous?.value
+            try? JSONEncoder().encode(value).write(to: url, options: .atomic)
+        }
+        lastWrite = task
+        await task.value
     }
 
     private func remember(_ setId: String, _ cards: [Card]) {
@@ -364,12 +387,33 @@ final class CatalogStore {
     /// Brings the copy up to date. Sets already complete locally are skipped unless `force`; each set is written as
     /// soon as it arrives, so a broken-off download resumes. `api` is nil without a server account.
     func download(api: DexAPI?, languages: [CatalogLanguage], force: Bool = false) async {
-        if let running { await running.value; return }
-        let task = Task { await runDownload(api: api, languages: languages, force: force) }
+        let request = Request(server: api != nil, languages: languages, force: force)
+        // A run that asked for less (signed out, fewer languages) doesn't answer this one.
+        while let running {
+            let covered = runningRequest?.covers(request) == true
+            await running.value
+            if covered { return }
+        }
+        let task = Task {
+            await runDownload(api: api, languages: languages, force: force)
+            running = nil
+        }
         running = task
+        runningRequest = request
         await task.value
-        running = nil
     }
+
+    struct Request {
+        var server: Bool
+        var languages: [CatalogLanguage]
+        var force: Bool
+
+        func covers(_ other: Request) -> Bool {
+            (server || !other.server) && languages == other.languages && (force || !other.force)
+        }
+    }
+
+    @ObservationIgnored private var runningRequest: Request?
 
     private func runDownload(api: DexAPI?, languages: [CatalogLanguage], force: Bool) async {
         status = .downloading(done: 0, total: 0)

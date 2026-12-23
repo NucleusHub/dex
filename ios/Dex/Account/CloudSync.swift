@@ -35,7 +35,7 @@ final class CloudSync {
         lastSyncedAt = Timestamp.date(book.lastSyncedAt)
         store.onLocalChange { [weak self] in self?.schedulePush() }
         auth.onSignedIn = { [weak self] mode in await self?.signedIn(mode) }
-        auth.onSignedOut = { [weak self] clean in await self?.signedOut(clean: clean) }
+        auth.onSignedOut = { [weak self] clean in await self?.signedOut(clean: clean) ?? true }
         auth.onExpired = { [weak self] in self?.reset() }
     }
 
@@ -70,10 +70,14 @@ final class CloudSync {
         await refreshCatalog(force: false, ifStale: false)
     }
 
-    private func signedOut(clean: Bool) async {
+    /// With `clean`, the device is emptied only once everything here reached the account;
+    /// otherwise it keeps the collection and says so (false).
+    private func signedOut(clean: Bool) async -> Bool {
         await syncNow()
-        if clean { store.clearData() }
+        let synced = status == .idle && !hasUnsentChanges
+        if clean && synced { store.clearData() }
         reset()
+        return !clean || synced
     }
 
     private func reset() {
@@ -86,11 +90,11 @@ final class CloudSync {
 
     func flushInBackground() {
         guard hasUnsentChanges, auth.isSignedIn else { return }
-        var id = UIBackgroundTaskIdentifier.invalid
-        id = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(id) }
+        let task = BackgroundTask()
+        task.id = UIApplication.shared.beginBackgroundTask { task.end() }
         Task {
             await syncNow()
-            UIApplication.shared.endBackgroundTask(id)
+            task.end()
         }
     }
 
@@ -103,6 +107,7 @@ final class CloudSync {
 
     // MARK: Syncing
 
+    /// One run at a time; a call during a run asks for another, and returns only after that one too.
     func syncNow() async {
         guard auth.isSignedIn else { return }
         pushTask?.cancel()
@@ -111,14 +116,17 @@ final class CloudSync {
             await running.value
             return
         }
-        let task = Task { await runOnce() }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            repeat {
+                again = false
+                await runOnce()
+            } while again && auth.isSignedIn
+            // Cleared in the same step as the last check, so no caller can wait on a finished run.
+            running = nil
+        }
         running = task
         await task.value
-        running = nil
-        if again {
-            again = false
-            await syncNow()
-        }
     }
 
     private func runOnce() async {
@@ -212,7 +220,7 @@ final class CloudSync {
             }
             let isNew = remoteItems[item.cardId] == nil
             let written = isNew
-                ? try await api.json("POST", "collection", body: itemBody(item, includeCard: true))
+                ? try await api.json("POST", "collection", body: itemBody(item, includeCard: true), missingOK: true)
                 : try await api.json("PATCH", "collection/\(CatalogStore.path(item.cardId))", body: itemBody(item, includeCard: false), missingOK: true)
             if let at = written?.object?["updatedAt"]?.string {
                 book.synced[DexDocument.Key.item(item.cardId)] = at
@@ -303,9 +311,7 @@ final class CloudSync {
         var doc = store.document
         for (cardId, p) in uploadedPhotos where doc.items[cardId]?.photo == p.local { doc.items[cardId]?.photo = p.remote }
         for (cardId, sentAt) in pushedItems where doc.items[cardId]?.updatedAt == sentAt { doc.pending.remove(DexDocument.Key.item(cardId)) }
-        for remote in itemPlan.pull where !doc.pending.contains(DexDocument.Key.item(remote.record.cardId)) {
-            doc.items[remote.record.cardId] = remote.record
-            doc.deleted[DexDocument.Key.item(remote.record.cardId)] = nil
+        for remote in itemPlan.pull where doc.adopt(remote.record, since: before) {
             book.synced[DexDocument.Key.item(remote.record.cardId)] = remote.updatedAt
         }
         for cardId in itemPlan.remove where !doc.pending.contains(DexDocument.Key.item(cardId)) {
@@ -318,9 +324,7 @@ final class CloudSync {
         }
 
         for (id, sentAt) in pushedBinders where doc.binders.first(where: { $0.id == id })?.updatedAt == sentAt { doc.pending.remove(DexDocument.Key.binder(id)) }
-        for remote in pulledBinders where !doc.pending.contains(DexDocument.Key.binder(remote.record.id)) {
-            if let i = doc.binders.firstIndex(where: { $0.id == remote.record.id }) { doc.binders[i] = remote.record } else { doc.binders.append(remote.record) }
-            doc.deleted[DexDocument.Key.binder(remote.record.id)] = nil
+        for remote in pulledBinders where doc.adopt(remote.record, since: before) {
             book.synced[DexDocument.Key.binder(remote.record.id)] = remote.updatedAt
         }
         for id in binderPlan.remove where !doc.pending.contains(DexDocument.Key.binder(id)) {
@@ -353,8 +357,10 @@ final class CloudSync {
     // MARK: Shapes
 
     private func collectionItem(_ s: ServerItem) -> CollectionItem? {
-        let summary = catalog.summary(s.cardId)
-        guard let setId = s.card?.setId ?? summary?.setId, let seriesId = s.card?.seriesId ?? summary?.seriesId else { return nil }
+        // The copy here fills in for a card neither side's catalog has, or the plan would delete it.
+        let summary = catalog.summary(s.cardId), local = store.items[s.cardId]
+        guard let setId = s.card?.setId ?? summary?.setId ?? local?.setId,
+              let seriesId = s.card?.seriesId ?? summary?.seriesId ?? local?.seriesId else { return nil }
         let now = Timestamp.now()
         return CollectionItem(cardId: s.cardId, setId: setId, seriesId: seriesId, quantity: max(1, s.quantity ?? 1),
                               condition: Condition(rawValue: s.condition ?? "") ?? .near_mint, language: s.language ?? "en",
@@ -401,6 +407,18 @@ final class CloudSync {
 
     private func ids(_ dict: [String: String], _ prefix: String) -> [String: String] {
         dict.compactMapKeys(prefix)
+    }
+}
+
+/// The expiration handler has to end the task it belongs to, so the id lives in a box.
+@MainActor
+private final class BackgroundTask {
+    var id = UIBackgroundTaskIdentifier.invalid
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
 

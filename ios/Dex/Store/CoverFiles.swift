@@ -10,9 +10,13 @@ enum CoverFiles {
     /// Shrinks and saves a picked picture; returns the `local:` reference for `BinderCover.url`.
     static func save(_ data: Data) -> String? {
         guard let image = UIImage(data: data) else { return nil }
-        let scale = min(1, 1200 / max(image.size.width, image.size.height))
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let resized = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+        let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        let scale = min(1, 1200 / max(pixels.width, pixels.height))
+        let size = CGSize(width: (pixels.width * scale).rounded(), height: (pixels.height * scale).rounded())
+        // The default format draws at the screen's scale: three times the pixels.
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
         guard let jpeg = resized.jpegData(compressionQuality: 0.82) else { return nil }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let name = "\(UUID().uuidString).jpg"

@@ -72,8 +72,8 @@ final class LayoutTests: XCTestCase {
         }
     }
 
-    /// The binder's pages still turn with a swipe; only page one hands a right swipe to going back.
-    func testBinderPagesStillTurn() {
+    /// The binder's pages turn leftwards with a swipe, but a pager never keeps a right swipe: that goes back.
+    func testSwipingRightLeavesTheBinderFromAnyPage() {
         launch(["-route", "binder"])
         XCTAssertTrue(app.staticTexts["Page 1 of 2"].waitForExistence(timeout: 10))
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45))
@@ -81,7 +81,8 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Page 2 of 2"].waitForExistence(timeout: 3), "swiping left turns the page")
         let back = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.45))
         back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: 250, dy: 0)), withVelocity: .default, thenHoldForDuration: 0)
-        XCTAssertTrue(app.staticTexts["Page 1 of 2"].waitForExistence(timeout: 3), "swiping right on page two turns back, not out")
+        XCTAssertTrue(app.staticTexts["Page 2 of 2"].waitForNonExistence(timeout: 3), "swiping right on page two goes back")
+        XCTAssertFalse(app.staticTexts["Page 1 of 2"].exists, "out of the binder, not a page back")
     }
 
     /// A drag that starts on a row must never open it.

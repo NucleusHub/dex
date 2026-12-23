@@ -11,6 +11,8 @@ enum Upstream {
         return URLSession(configuration: config)
     }()
 
+    private struct Permanent: Error {}
+
     /// Retries 429/5xx. pokemontcg.io fails fast and often at random, so short jittered waits beat long backoff.
     static func get(_ url: URL, retries: Int = 8) async throws -> Data {
         var last: Error = URLError(.unknown)
@@ -20,8 +22,12 @@ enum Upstream {
                 let (data, response) = try await session.data(from: url)
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0
                 if code == 429 || code >= 500 { last = URLError(.badServerResponse); continue }
+                // TCGdex's "no such card" is final; pokemontcg.io's random 4xx are not.
+                if url.host() == TCGdex.base.host(), (400..<500).contains(code) { throw Permanent() }
                 guard (200..<300).contains(code) else { throw URLError(.badServerResponse) }
                 return data
+            } catch is Permanent {
+                throw URLError(.badServerResponse)
             } catch let e as URLError where e.code == .cancelled {
                 throw e
             } catch {

@@ -33,7 +33,7 @@ final class NucleusID: NSObject {
     enum Mode { case keep, clean }
 
     enum AuthError: Equatable {
-        case expired, offline, cancelled
+        case expired, offline, cancelled, keptUnsynced
         case failed(String)
     }
 
@@ -51,7 +51,8 @@ final class NucleusID: NSObject {
     }
 
     @ObservationIgnored var onSignedIn: ((Mode) async -> Void)?
-    @ObservationIgnored var onSignedOut: ((_ clean: Bool) async -> Void)?
+    /// Returns false when `clean` couldn't be honored: unsynced changes stayed on the device.
+    @ObservationIgnored var onSignedOut: ((_ clean: Bool) async -> Bool)?
     /// The account ended the session (refresh token revoked); nothing can be synced any more.
     @ObservationIgnored var onExpired: (() -> Void)?
     @ObservationIgnored private var refreshing: Task<NucleusSession, Error>?
@@ -138,7 +139,7 @@ final class NucleusID: NSObject {
         ])
         var request = URLRequest(url: Self.endpoints.userinfo)
         request.setValue("Bearer \(tokens.accessToken)", forHTTPHeaderField: "Authorization")
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let (data, _) = try await Self.session.data(for: request)
         if let user = Self.user(from: data) { tokens.user = user }
         Self.applyAppearance(from: data)
         return tokens
@@ -151,7 +152,7 @@ final class NucleusID: NSObject {
     }
 
     func signOut(clean: Bool) async {
-        await onSignedOut?(clean)
+        if await onSignedOut?(clean) == false { error = .keptUnsynced }
         if let refresh = session?.refreshToken {
             // Fire and forget: signing out works offline too.
             Task.detached { _ = try? await Self.post(Self.endpoints.revocation, ["client_id": Self.clientID, "token": refresh]) }
@@ -228,6 +229,8 @@ final class NucleusID: NSObject {
         defer { refreshing = nil }
         do {
             let next = try await task.value
+            // Signed out (or in again) while this was in flight: don't put the old session back.
+            guard session?.refreshToken == current.refreshToken else { throw Failure.signedOut }
             next.save()
             session = next
             return next
@@ -283,8 +286,11 @@ final class NucleusID: NSObject {
         return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
     }
 
+    /// No URL cache or cookies: responses carry tokens and the collection, which shouldn't sit in Caches.
+    nonisolated static let session = URLSession(configuration: .ephemeral)
+
     nonisolated static func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await Self.session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         return (data, http)
     }
