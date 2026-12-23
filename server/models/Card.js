@@ -48,6 +48,7 @@ const cardSchema = new mongoose.Schema(
 )
 
 cardSchema.index({ setId: 1, numberSort: 1 })
+cardSchema.index({ seriesId: 1, setId: 1, numberSort: 1 })
 cardSchema.index({ seriesId: 1, searchName: 1 })
 
 export default mongoose.model('DexCard', cardSchema)

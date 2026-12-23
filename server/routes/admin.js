@@ -9,6 +9,7 @@ import { requireAdmin } from '../middleware/auth.js'
 import { describeSources } from '../sources/index.js'
 import { runSync, isRunning, loadConfig } from '../sync/runner.js'
 import { LANGUAGES } from '../sources/TcgdexSource.js'
+import { syncRunning, statusOf } from '../sync/state.js'
 import { unlinkUpload } from '../utils/uploads.js'
 
 const router = Router()
@@ -22,8 +23,8 @@ router.get('/admin/catalog', requireAdmin, async (_req, res) => {
       languages: config.languages || [],
       availableLanguages: LANGUAGES,
       sources: describeSources(config),
-      running: isRunning() || config.status === 'running',
-      status: config.status,
+      running: isRunning() || syncRunning(config),
+      status: statusOf(config),
       phase: config.phase,
       processed: config.processed,
       total: config.total,
@@ -54,7 +55,8 @@ router.patch('/admin/catalog', requireAdmin, async (req, res) => {
 
 router.post('/admin/catalog/sync', requireAdmin, async (req, res) => {
   try {
-    if (isRunning()) return res.status(409).json({ error: 'A sync is already running' })
+    // The other copy of the server may be the one syncing.
+    if (isRunning() || syncRunning(await loadConfig())) return res.status(409).json({ error: 'A sync is already running' })
     const force = String(req.body?.force ?? '') === 'true' || req.body?.force === true
     runSync({ force }).catch((e) => console.error('[dex] sync crashed:', e))
     res.status(202).json({ started: true, force })
@@ -82,6 +84,8 @@ router.patch('/admin/series/:seriesId/artwork', requireAdmin, async (req, res) =
 router.post('/users/:userId/teardown', requireAdmin, async (req, res) => {
   try {
     const binders = await Binder.find({ profileId: req.params.userId }).select('cover').lean()
+    const photos = await CollectionItem.find({ profileId: req.params.userId, photo: { $nin: ['', null] } }).select('photo').lean()
+    for (const item of photos) unlinkUpload(item.photo)
     for (const b of binders) {
       if (b.cover?.kind === 'upload') unlinkUpload(b.cover.url)
     }

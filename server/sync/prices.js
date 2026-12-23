@@ -6,6 +6,17 @@ import { loadConfig } from './runner.js'
 import { recordValues, today } from '../utils/value.js'
 
 let running = false
+// Just under the hourly check, so a failed refresh is retried by the next one.
+const LEASE_MS = 50 * 60 * 1000
+
+// Both copies of the server run this during a deploy; the lease lets one of them through.
+async function claimPrices(now = new Date()) {
+  const claimed = await CatalogState.updateOne(
+    { key: 'catalog', pricesDay: { $ne: today() }, $or: [{ pricesClaimedAt: null }, { pricesClaimedAt: { $lt: new Date(now - LEASE_MS) } }] },
+    { $set: { pricesClaimedAt: now } },
+  )
+  return claimed.modifiedCount > 0
+}
 
 /** Once a day: fresh prices for the sets people own cards from, then each collection's value.
  *  The catalog sync skips sets it already has, so it never updates their prices. */
@@ -14,6 +25,7 @@ export async function refreshPrices() {
   if (running || config.pricesDay === today()) return
   running = true
   try {
+    if (!(await claimPrices())) return
     const source = getSourceById(config.sourceId) || getSourceById(DEFAULT_SOURCE_ID)
     // "ja:…" and "en:…" sets come from TCGdex, whose set listing has no prices.
     const setIds = await CollectionItem.distinct('setId', { setId: { $not: /:/ } })

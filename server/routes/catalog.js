@@ -6,6 +6,7 @@ import CollectionItem from '../models/CollectionItem.js'
 import CatalogState from '../models/CatalogState.js'
 import { ownedBySeries, ownedBySet, withProgress } from '../utils/progress.js'
 import { toObjectId } from '../utils/ids.js'
+import { statusOf } from '../sync/state.js'
 
 const router = Router()
 
@@ -13,7 +14,7 @@ router.get('/catalog/state', async (_req, res) => {
   try {
     const doc = await CatalogState.findOne({ key: 'catalog' }).lean()
     res.json({
-      status: doc?.status ?? 'idle',
+      status: statusOf(doc),
       phase: doc?.phase ?? '',
       processed: doc?.processed ?? 0,
       total: doc?.total ?? 0,

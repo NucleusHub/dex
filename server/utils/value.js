@@ -16,7 +16,6 @@ export async function collectionValue(profileId) {
         localField: 'cardId',
         foreignField: 'cardId',
         as: 'card',
-        pipeline: [{ $project: { marketValue: 1 } }],
       },
     },
     { $unwind: '$card' },

@@ -5,6 +5,7 @@ import CatalogState from '../models/CatalogState.js'
 import { getSourceById, DEFAULT_SOURCE_ID } from '../sources/index.js'
 import TcgdexSource, { LANGUAGES, isPocket } from '../sources/TcgdexSource.js'
 import { normalizeName, numberSortKey, seriesSlug } from '../utils/normalize.js'
+import { syncRunning } from './state.js'
 
 let inFlight = false
 
@@ -20,7 +21,8 @@ export async function loadConfig() {
   const doc = await CatalogState.findOneAndUpdate(
     { key: 'catalog' },
     { $setOnInsert: { sourceId: DEFAULT_SOURCE_ID } },
-    { upsert: true, new: true }
+    // Reading must not bump updatedAt, which tells a live sync from a dead one.
+    { upsert: true, new: true, timestamps: false }
   ).select('+apiKey').lean()
   return doc
 }
@@ -257,6 +259,7 @@ async function writeTcgdexSets(lang, briefs, { force, localCounts, seriesByName 
   // TCGdex's count can exceed the cards it actually lists; compare with what the last fetch stored.
   const stored = new Map((await Set_.find({ setId: { $in: briefs.map((b) => b.setId) } }).select('setId total').lean()).map((s) => [s.setId, s.total]))
   for (const brief of briefs) {
+    await patchState({ status: 'running' })
     const have = localCounts.get(brief.setId) ?? 0
     if (!force && have > 0 && have >= (stored.get(brief.setId) ?? brief.total)) continue
     try {
@@ -299,7 +302,7 @@ export function scheduleDailySync() {
   const check = async () => {
     try {
       const state = await loadConfig()
-      if (inFlight || state.status === 'running') return
+      if (inFlight || syncRunning(state)) return
       // Only top up a catalog an admin has filled once; the first full download stays a deliberate step.
       if ((state.counts?.cards ?? 0) === 0) return
       const last = state.finishedAt ? new Date(state.finishedAt).getTime() : 0

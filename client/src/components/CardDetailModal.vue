@@ -81,9 +81,12 @@ watch(
 )
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
+// Arrowing through cards: a slower, older answer must not replace the card on screen.
+let request = 0
 watch(
   () => [props.show, props.cardId],
   async ([show, id]) => {
+    const mine = ++request
     if (!show || !id) return
     detail.value = null
     error.value = null
@@ -92,13 +95,15 @@ watch(
     showPurchase.value = false
     loading.value = true
     try {
-      detail.value = await getCard(id)
-      primeCard(detail.value.card?.cardId, detail.value.owned)
+      const found = await getCard(id)
+      if (mine !== request) return
+      detail.value = found
+      primeCard(found.card?.cardId, found.owned)
       syncForm()
     } catch (e) {
-      error.value = e
+      if (mine === request) error.value = e
     } finally {
-      loading.value = false
+      if (mine === request) loading.value = false
     }
   },
   { immediate: true }

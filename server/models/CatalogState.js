@@ -21,6 +21,7 @@ const catalogStateSchema = new mongoose.Schema(
     lastSyncAt: { type: Date, default: null },
     // Last day prices of owned sets were refreshed.
     pricesDay: { type: String, default: '' },
+    pricesClaimedAt: { type: Date, default: null },
     error: { type: String, default: '' },
 
     counts: {

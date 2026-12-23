@@ -57,10 +57,14 @@ function clearFilters() {
   router.replace({ query: q.value ? { q: q.value } : {} })
 }
 
+let request = 0
 async function run(reset = true) {
+  const mine = ++request
   if (!q.value && !hasFilters.value) {
     results.value = []
     total.value = 0
+    loading.value = false
+    loadingMore.value = false
     return
   }
   if (reset) { page.value = 1; loading.value = true } else { loadingMore.value = true }
@@ -75,14 +79,17 @@ async function run(reset = true) {
       page: page.value,
       pageSize: pageSize.value,
     })
+    if (mine !== request) return
     results.value = reset ? res.results : [...results.value, ...res.results]
     total.value = res.total
     primeCards(res.results)
   } catch (e) {
-    error.value = e
+    if (mine === request) error.value = e
   } finally {
-    loading.value = false
-    loadingMore.value = false
+    if (mine === request) {
+      loading.value = false
+      loadingMore.value = false
+    }
   }
 }
 

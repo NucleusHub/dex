@@ -1,6 +1,7 @@
 // International sets from TCGdex. Ids are prefixed with the language ("ja:M2", "ja:M2-013"),
 // the same scheme the iOS app uses, so cards added on a phone sync here.
 import { normalizeName } from '../utils/normalize.js'
+import { getJson } from './getJson.js'
 
 const BASE = 'https://api.tcgdex.net/v2'
 const MAX_RETRIES = 4
@@ -17,20 +18,12 @@ export default class TcgdexSource {
   id = 'tcgdex'
   label = 'TCGdex'
 
-  async _get(path) {
-    let lastErr
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      if (attempt) await sleep(1000 * 2 ** (attempt - 1))
-      try {
-        const res = await fetch(`${BASE}${path}`, { headers: { Accept: 'application/json', 'User-Agent': 'Nucleus-Dex/0.1' } })
-        if (res.status === 429 || res.status >= 500) { lastErr = new Error(`upstream ${res.status}`); continue }
-        if (!res.ok) throw new Error(`upstream ${res.status}`)
-        return await res.json()
-      } catch (err) {
-        lastErr = err
-      }
-    }
-    throw lastErr || new Error('request failed')
+  _get(path) {
+    return getJson(`${BASE}${path}`, {
+      headers: { Accept: 'application/json', 'User-Agent': 'Nucleus-Dex/0.1' },
+      retries: MAX_RETRIES,
+      delay: (attempt) => 1000 * 2 ** (attempt - 1),
+    })
   }
 
   /** The language's sets, without details: [{ setId, bareId, name, total }]. */

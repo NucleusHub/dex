@@ -18,6 +18,19 @@ const query = ref('')
 const rows = ref([])
 const loading = ref(false)
 let seq = 0
+// The whole collection, fetched once per opening and filtered here.
+let owned = null
+
+async function ownedCards() {
+  if (owned) return owned
+  const cards = []
+  for (let page = 1, seen = 0; ; page++) {
+    const res = await getCollection({ page, pageSize: 200 })
+    seen += res.items.length
+    cards.push(...res.items.map((i) => i.card).filter(Boolean))
+    if (!res.items.length || seen >= res.total) return (owned = cards)
+  }
+}
 
 const SCOPES = computed(() => [
   { key: 'collection', label: t('dex.picker.myCollection') },
@@ -33,12 +46,11 @@ async function run() {
       const q = query.value.trim()
       next = q ? (await searchCards({ q, pageSize: 60 })).results : []
     } else {
-      const res = await getCollection({ pageSize: 120 })
+      const cards = await ownedCards()
       const q = query.value.trim().toLowerCase()
-      next = res.items
-        .map((i) => i.card)
-        .filter(Boolean)
+      next = cards
         .filter((c) => !q || `${c.name} ${c.number} ${c.setName}`.toLowerCase().includes(q))
+        .slice(0, 120)
     }
     if (mine === seq) rows.value = next
   } catch {
@@ -60,6 +72,7 @@ watch(
     if (!show) return
     query.value = ''
     scope.value = 'collection'
+    owned = null
     run()
   }
 )

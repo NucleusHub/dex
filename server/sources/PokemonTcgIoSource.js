@@ -1,3 +1,5 @@
+import { getJson } from './getJson.js'
+
 const BASE = 'https://api.pokemontcg.io/v2'
 const PAGE_SIZE = 250
 
@@ -17,23 +19,11 @@ export default class PokemonTcgIoSource {
     const headers = { Accept: 'application/json', 'User-Agent': 'Nucleus-Dex/0.1' }
     if (apiKey) headers['X-Api-Key'] = apiKey
 
-    let lastErr
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      if (attempt) await sleep(Math.min(RETRY_BASE_MS * 2 ** (attempt - 1), RETRY_CAP_MS))
-      try {
-        const res = await fetch(`${BASE}${path}`, { headers })
-        // Upstream answers keyless rate limits with 500, so 5xx is retried too.
-        if (res.status === 429 || res.status >= 500) {
-          lastErr = new Error(`upstream ${res.status}`)
-          continue
-        }
-        if (!res.ok) throw new Error(`upstream ${res.status}`)
-        return await res.json()
-      } catch (err) {
-        lastErr = err
-      }
-    }
-    throw lastErr || new Error('request failed')
+    return getJson(`${BASE}${path}`, {
+      headers,
+      retries: MAX_RETRIES,
+      delay: (attempt) => Math.min(RETRY_BASE_MS * 2 ** (attempt - 1), RETRY_CAP_MS),
+    })
   }
 
   async _getAll(path, config) {
